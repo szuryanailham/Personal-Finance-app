@@ -44,8 +44,7 @@ export default async function Home() {
                 Gaji masuk.<br />Kamu tahu ke mana perginya?
               </h1>
               <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-[#334b4a] lg:text-lg">
-                <strong>Kelola uangmu dengan cara yang lebih seru dan menyenangkan!</strong>{" "}
-                Catat pemasukan, pengeluaran, dan tabungan dengan mudah. Karena memahami keuangan hari ini adalah langkah kecil menuju masa depan yang lebih baik.
+                Aplikasi pencatat keuangan pribadi yang membantu kamu mencatat pemasukan dan pengeluaran dengan mudah. Setiap keputusan keuangan dimulai dari pemahaman yang lebih baik.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link href="#features" className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[#14864a] px-5 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
