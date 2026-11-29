@@ -45,17 +45,17 @@ const FEATURES = [
 
 export function MainFeaturesSection() {
   return (
-    <section id="features" aria-labelledby="main-features-title" className="scroll-mt-24 bg-white px-5 py-16 font-inter sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-      <div className="mx-auto w-full max-w-7xl">
+    <section id="features" aria-labelledby="main-features-title" className="scroll-mt-24 bg-[#0d4f30] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+      <div className="mx-auto w-full max-w-[70rem]">
         <header className="mx-auto max-w-3xl text-center">
-          <h2 id="main-features-title" className="text-3xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-            Fitur Utama <span className="text-[#14864A]">Artoku</span>
+          <h2 id="main-features-title" className="font-(family-name:--font-landing-heading) text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            Fitur Utama <span className="text-[#c8f169]">Artoku</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#ddf5e6] sm:text-lg sm:leading-8">
             Artoku memudahkan kamu mencatat dan memantau transaksi untuk memahami keuangan sehari-hari.
           </p>
         </header>
-        <div className="mt-12 flex flex-col gap-16 sm:mt-16 sm:gap-20 lg:mt-20 lg:gap-24">
+        <div className="mt-10 flex flex-col gap-6 sm:mt-12 sm:gap-8">
           {FEATURES.map((feature, index) => (
             <FeatureDetail key={feature.id} {...feature} reverse={index % 2 === 1} />
           ))}

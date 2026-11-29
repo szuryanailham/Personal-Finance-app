@@ -2,36 +2,23 @@ import { createPageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import localFont from "next/font/local";
 import { ArrowDown, Sprout } from "lucide-react";
 import { cookies } from "next/headers";
 import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, DEFAULT_AUTHED_PATH, isSessionValid, SIGN_UP_PATH } from "@/lib/auth";
-import heroIllustration from "@/components/images/illustrations/hero-image.png";
+import heroPreview from "@/components/images/illustrations/hero-image.png";
+import heroAnimation from "@/components/images/illustrations/hero-image.webp";
 import { HomeFooter } from "@/components/home/home-footer";
+import { landingHeading, landingInter } from "@/components/home/landing-fonts";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
 import { ValuePropositionSection } from "@/components/home/value-proposition-section";
 import { ShortLessonSection } from "@/components/home/short-lesson-section";
 
-const landingInter = localFont({
-  src: "./fonts/inter-latin.woff2",
-  weight: "400 700",
-  variable: "--font-landing-inter",
-  display: "swap",
-});
-
-const landingHeading = localFont({
-  src: "./fonts/bricolage-grotesque-96pt-800-latin.woff2",
-  weight: "800",
-  variable: "--font-landing-heading",
-  display: "swap",
-});
-
 export const metadata: Metadata = createPageMetadata({
   title: "Artoku – Aplikasi Pencatat Keuangan Pribadi",
   description: "Kelola keuangan lebih mudah dengan Artoku, aplikasi pencatat keuangan untuk mencatat pemasukan, pengeluaran, dan tabungan serta memahami kondisi keuangan pribadimu.",
   path: "/",
-  image: heroIllustration.src,
+  image: heroPreview.src,
 });
 
 export default async function Home() {
@@ -70,11 +57,11 @@ export default async function Home() {
             </div>
             <div className="mx-auto grid w-full max-w-[36rem] justify-items-center lg:max-w-none">
               <Image
-                src={heroIllustration}
+                src={heroAnimation}
                 alt="Contoh tampilan Artoku yang menampilkan sisa anggaran dan transaksi terbaru"
+                unoptimized
                 loading="eager"
                 fetchPriority="high"
-                sizes="(min-width: 1400px) 855px, (min-width: 1024px) 60vw, (min-width: 640px) 576px, 120vw"
                 className="h-auto w-[120%] max-w-none drop-shadow-[0_16px_16px_rgba(13,79,48,0.12)] sm:w-full lg:w-[157%]"
               />
             </div>

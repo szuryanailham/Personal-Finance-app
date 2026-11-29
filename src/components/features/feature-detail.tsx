@@ -20,9 +20,9 @@ export function FeatureDetail({
   return (
     <article
       aria-labelledby={`${id}-title`}
-      className={`flex flex-col items-center gap-8 md:gap-10 lg:gap-20 ${reverse ? "md:flex-row-reverse" : "md:flex-row"}`}
+      className={`flex flex-col items-center gap-6 rounded-[1.75rem] bg-white p-5 sm:p-8 md:gap-10 lg:gap-14 ${reverse ? "md:flex-row-reverse" : "md:flex-row"}`}
     >
-      <div className="flex w-full justify-center md:min-w-0 md:flex-1">
+      <div className="flex w-full justify-center rounded-3xl bg-[#ddf5e6] p-3 sm:p-5 md:min-w-0 md:flex-1">
         <Image
           src={image}
           alt={imageAlt}
@@ -33,10 +33,10 @@ export function FeatureDetail({
         />
       </div>
       <div className="w-full md:min-w-0 md:flex-1">
-        <h3 id={`${id}-title`} className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl lg:text-4xl">
+        <h3 id={`${id}-title`} className="font-(family-name:--font-landing-heading) text-2xl leading-tight font-extrabold tracking-tight text-[#0d4f30] sm:text-3xl lg:text-4xl">
           {title}
         </h3>
-        <p className="mt-5 text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+        <p className="mt-5 text-base leading-7 text-[#334b4a] sm:text-lg sm:leading-8">
           {description}
         </p>
       </div>
