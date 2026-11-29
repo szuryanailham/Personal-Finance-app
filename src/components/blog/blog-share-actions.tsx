@@ -5,7 +5,7 @@ import { LinkIcon } from "lucide-react";
 import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
-const iconClassName = "inline-flex size-11 items-center justify-center rounded-full border border-slate-200 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864A]";
+const iconClassName = "inline-flex size-11 items-center justify-center rounded-full border border-[#0d4f30]/15 bg-white transition-colors hover:bg-[#ddf5e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864A]";
 
 export function BlogShareActions({ title, url }: { title: string; url: string }) {
   const [message, setMessage] = useState("");
@@ -40,7 +40,7 @@ export function BlogShareActions({ title, url }: { title: string; url: string })
   return (
     <div className="mt-5">
       <div role="group" aria-label="Bagikan artikel" className="flex flex-wrap items-center justify-center gap-2">
-        <span className="mr-1 text-sm font-medium text-slate-600">Bagikan</span>
+        <span className="mr-1 text-sm font-medium text-[#334b4a]">Bagikan</span>
         {links.map(({ name, Icon, color, href }) => (
           <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Bagikan ke ${name} (tab baru)`} title={`Bagikan ke ${name}`} className={`${iconClassName} ${color}`}>
             <Icon aria-hidden="true" className="size-5" />
@@ -49,13 +49,13 @@ export function BlogShareActions({ title, url }: { title: string; url: string })
         <button type="button" onClick={() => void copyLink(true)} aria-label="Salin tautan untuk Instagram" title="Salin tautan untuk Instagram" className={`${iconClassName} text-pink-700`}>
           <FaInstagram aria-hidden="true" className="size-5" />
         </button>
-        <button type="button" onClick={() => void copyLink()} aria-label="Salin tautan artikel" title="Salin tautan artikel" className={`${iconClassName} text-slate-700`}>
+        <button type="button" onClick={() => void copyLink()} aria-label="Salin tautan artikel" title="Salin tautan artikel" className={`${iconClassName} text-[#0d4f30]`}>
           <LinkIcon aria-hidden="true" className="size-5" />
         </button>
       </div>
-      <p role="status" className={message ? "mt-2 text-sm text-slate-600" : "sr-only"}>{message}</p>
+      <p role="status" className={message ? "mt-2 text-sm text-[#334b4a]" : "sr-only"}>{message}</p>
       {showCopyField && (
-        <input aria-label="Tautan artikel" readOnly value={url} onFocus={event => event.target.select()} className="mt-2 w-full max-w-md rounded-md border border-slate-300 px-3 py-2 text-sm" />
+        <input aria-label="Tautan artikel" readOnly value={url} onFocus={event => event.target.select()} className="mt-2 w-full max-w-md rounded-xl border border-[#0d4f30]/20 bg-white px-3 py-2 text-sm" />
       )}
     </div>
   );

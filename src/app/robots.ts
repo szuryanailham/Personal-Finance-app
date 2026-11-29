@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         "/_next/image?",
         "/icon.png$",
         "/icon.png?",
-        "/hero.png$",
         "/sitemap.xml$",
       ],
       disallow: "/",

@@ -51,15 +51,15 @@ export function BlogTableOfContents({ items }: { items: TocItem[] }) {
     };
   }, [items]);
 
-  return <aside aria-labelledby="blog-toc-title" className="min-w-0 rounded-2xl border border-slate-200 p-4 lg:sticky lg:top-24">
-    <h2 id="blog-toc-title" className="text-base font-semibold text-slate-950">Daftar Isi</h2>
+  return <aside aria-labelledby="blog-toc-title" className="min-w-0 rounded-2xl border border-[#0d4f30]/15 bg-[#ddf5e6] p-4 lg:sticky lg:top-24">
+    <h2 id="blog-toc-title" className="text-base font-semibold text-[#0d4f30]">Daftar Isi</h2>
     <nav aria-label="Daftar isi artikel" className="mt-3 max-h-[calc(100dvh-12rem)] overflow-y-auto">
       <ul className="border-l-2 border-[#14864A]/20">
         {items.map(item => {
           const active = activeId === item.id;
           return <li key={item.id}>
             <a href={`#${item.id}`} aria-current={active ? "location" : undefined}
-              className={`-ml-0.5 block border-l-2 py-2 pr-2 pl-3 text-sm leading-6 break-words transition-colors hover:bg-[#14864A]/5 hover:text-[#14864A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864A] ${active ? "border-[#14864A] bg-[#14864A]/10 font-semibold text-[#14864A]" : "border-transparent text-slate-600"}`}>
+              className={`-ml-0.5 block border-l-2 py-2 pr-2 pl-3 text-sm leading-6 break-words transition-colors hover:bg-white/60 hover:text-[#0d4f30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864A] ${active ? "border-[#14864A] bg-[#c8f169] font-semibold text-[#0d4f30]" : "border-transparent text-[#334b4a]"}`}>
               <span dangerouslySetInnerHTML={{ __html: item.titleHtml }} />
             </a>
           </li>;
