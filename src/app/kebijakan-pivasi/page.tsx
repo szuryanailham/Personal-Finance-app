@@ -1,19 +1,13 @@
 import { createPageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { LegalPageHeader } from "@/components/home/legal-page-header";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { HomeFooter } from "@/components/home/home-footer";
 import { landingInter } from "@/components/home/landing-fonts";
 import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, isSessionValid } from "@/lib/auth";
-
-const privacyHeading = localFont({
-  src: "../fonts/bricolage-grotesque-96pt-800-latin.woff2",
-  weight: "800",
-  display: "swap",
-});
 
 export const metadata: Metadata = createPageMetadata({
   title: "Kebijakan Privasi | Artoku",
@@ -173,22 +167,14 @@ export default async function PrivacyPolicyPage() {
     <div className={`${landingInter.className} min-h-screen bg-[#fbf7ef]`}>
       <HomeNavbar isLoggedIn={isLoggedIn} />
       <main id="main-content" tabIndex={-1}>
-        <header className="relative overflow-hidden bg-[#fbf7ef] px-5 py-12 text-center sm:px-8 sm:py-16 lg:px-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-28 -right-32 size-64 rounded-full bg-[#ddf5e6] lg:-top-16 lg:size-80" />
-          <div className="relative mx-auto max-w-6xl">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#c8f169] px-3 py-1 text-sm font-bold text-[#0d4f30]">
-              <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-              Privasi &amp; Keamanan
-            </p>
-            <h1 className={`${privacyHeading.className} mt-4 text-4xl leading-tight font-extrabold tracking-tight text-[#0d4f30] sm:text-5xl`}>
-              Kebijakan Privasi Artoku
-            </h1>
-            <p className="mx-auto mt-4 max-w-[66ch] text-base leading-relaxed text-[#334b4a]">
-              Artoku menghargai privasi dan keamanan data setiap pengguna. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi serta data keuangan yang kamu masukkan saat menggunakan layanan Artoku.
-            </p>
-            <p className="mt-5 text-sm font-semibold text-[#10733e]">Terakhir diperbarui: <time dateTime="2026-11-10">10 November 2026</time></p>
-          </div>
-        </header>
+        <LegalPageHeader
+          icon={<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />}
+          label="Privasi &amp; Keamanan"
+          title="Kebijakan Privasi Artoku"
+          description="Artoku menghargai privasi dan keamanan data setiap pengguna. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi serta data keuangan yang kamu masukkan saat menggunakan layanan Artoku."
+          updatedAt="2026-11-10"
+          updatedLabel="10 November 2026"
+        />
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-10">
           <aside>
             <nav aria-label="Daftar isi kebijakan privasi" className="rounded-2xl border border-[#14864A]/15 bg-[#f2faf4] p-6 lg:sticky lg:top-28">

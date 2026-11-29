@@ -19,7 +19,7 @@ import { fetchFinancialSetup } from "@/lib/api/financial-setup"
 
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-validation"
 
-const INPUT_CLASS = "h-11 px-3"
+const INPUT_CLASS = "h-11 rounded-xl border-[#14864a] bg-white px-3 text-[#102b2d] focus-visible:border-[#14864a] focus-visible:ring-[#14864a]/25"
 
 interface LoginInput {
   email: string
@@ -121,7 +121,7 @@ export function LoginForm() {
         )}
         <Button
           type="submit"
-          className="h-11 w-full bg-[#14864A] text-white hover:bg-[#10733e]"
+          className="h-12 w-full rounded-full bg-[#14864A] font-bold text-white hover:bg-[#10733e] focus-visible:ring-[#14864a]/40"
         >
           {isSubmitting && <Spinner />}
           {isSubmitting ? "Memproses..." : "Login"}

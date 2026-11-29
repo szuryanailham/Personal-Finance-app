@@ -21,19 +21,19 @@ export function BlogCategoryFilter({ categories, selectedSlugs, query }: BlogCat
     }}>
       {query && <input type="hidden" name="q" value={query} />}
       <fieldset>
-        <legend className="text-base font-semibold text-slate-950">Kategori</legend>
+        <legend className="text-base font-semibold text-[#0d4f30]">Kategori</legend>
         <div tabIndex={0} role="region" aria-label="Daftar kategori blog" className="mt-2 max-h-48 overflow-y-auto pr-2 focus-visible:outline-2 focus-visible:outline-[#14864A]">
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 md:min-h-9 text-sm text-slate-600 hover:text-[#14864A]">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 md:min-h-9 text-sm text-[#334b4a] hover:text-[#14864A]">
             <input
               type="checkbox"
               value="all"
               defaultChecked={selectedSlugs.length === 0}
               className="size-4 shrink-0 accent-[#14864A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864A]"
             />
-            All Category
+            Semua kategori
           </label>
           {categories.map((item) => (
-            <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-2 md:min-h-9 text-sm text-slate-600 hover:text-[#14864A]">
+            <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-2 md:min-h-9 text-sm text-[#334b4a] hover:text-[#14864A]">
               <input
                 type="checkbox"
                 name="category"

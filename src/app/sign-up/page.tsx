@@ -3,7 +3,8 @@ import { createPageMetadata } from "@/lib/page-metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import artokuLogo from "@/components/images/icons/new-logo.svg";
+import { landingHeading, landingInter } from "@/components/home/landing-fonts";
+import artokuLogo from "@/components/images/icons/logo-light.png";
 
 export const metadata = {
   ...createPageMetadata({
@@ -17,29 +18,22 @@ export default async function SignUpPage() {
   await redirectAuthenticatedUser();
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7FBF8] px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(#14864A_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_15%,transparent_75%)]"
-      />
-      <Image
-        src={artokuLogo}
-        alt="Artoku"
-        priority
-        width={205}
-        height={79}
-        className="absolute top-6 left-6 h-12 w-auto"
-      />
-      <section className="relative mt-16 flex w-full max-w-lg flex-col gap-8 rounded-2xl border border-[#14864A]/10 bg-white p-8 shadow-[0_24px_80px_rgba(20,134,74,0.12)] sm:mt-0">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight">Daftar</h1>
-          <p className="text-sm text-muted-foreground">
+    <main className={`${landingInter.className} relative isolate min-h-screen overflow-hidden bg-[#fbf7ef] px-5 pb-12 sm:px-8 sm:pb-16`}>
+      <div aria-hidden="true" className="pointer-events-none absolute -top-28 -right-32 -z-10 size-64 rounded-full bg-[#ddf5e6] lg:-top-16 lg:size-80" />
+      <div className="mx-auto flex h-16 w-full max-w-[70rem] items-center lg:w-[80%]">
+        <Link href="/" aria-label="Beranda Artoku" className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14864a]">
+          <Image src={artokuLogo} alt="Artoku" loading="eager" className="h-10 w-auto" />
+        </Link>
+      </div>
+      <section aria-labelledby="sign-up-title" className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-6 rounded-[1.75rem] border border-[#0d4f30]/15 bg-white p-5 text-[#102b2d] sm:mt-8 sm:p-8">
+        <div className="text-center">
+          <h1 id="sign-up-title" className={`${landingHeading.className} text-3xl leading-tight font-extrabold tracking-tight text-[#0d4f30] sm:text-4xl`}>
+            Daftar akun Artoku
+          </h1>
+          <p className="mt-2 text-sm text-[#334b4a]">
             Sudah punya akun?{" "}
-            <Link
-              href="/login"
-              className="font-medium text-[#14864A] underline-offset-4 hover:underline"
-            >
-              Login
+            <Link href="/login" className="font-semibold text-[#10733e] underline underline-offset-4 hover:text-[#0d4f30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a]">
+              Masuk
             </Link>
           </p>
         </div>

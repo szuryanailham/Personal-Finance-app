@@ -15,9 +15,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { signUp, type SignUpRequest } from "@/lib/api/auth"
 import { isValidPassword, NEW_PASSWORD_INPUT_PROPS, PASSWORD_HINT } from "@/lib/password-validation"
 
-const INPUT_CLASS = "h-11 px-3"
+const INPUT_CLASS = "h-11 rounded-xl border-[#14864a] bg-white px-3 text-[#102b2d] focus-visible:border-[#14864a] focus-visible:ring-[#14864a]/25"
 const NAME_MAX_LENGTH = 100
-const LINK_CLASS = "font-medium text-[#14864A] underline-offset-4 hover:underline"
+const LINK_CLASS = "font-semibold text-[#10733e] underline underline-offset-4 hover:text-[#0d4f30]"
 
 type SignUpResult = { input: SignUpRequest } | { error: string }
 
@@ -133,14 +133,14 @@ export function SignUpForm() {
               required
             />
           </Field>
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3 rounded-xl bg-[#ddf5e6] p-3">
             <Checkbox
               id="sign-up-agree"
               checked={hasAgreed}
               onCheckedChange={setHasAgreed}
               className="mt-0.5 data-checked:border-[#14864A] data-checked:bg-[#14864A]"
             />
-            <Label htmlFor="sign-up-agree" className="text-sm font-normal leading-snug">
+            <Label htmlFor="sign-up-agree" className="text-sm font-normal leading-snug text-[#0d4f30]">
               <span>
                 Saya setuju dengan{" "}
                 <Link href="/syarat-ketentuan" className={LINK_CLASS}>
@@ -162,7 +162,7 @@ export function SignUpForm() {
         <Button
           type="submit"
           disabled={!hasAgreed}
-          className="h-11 w-full bg-[#14864A] text-white hover:bg-[#10733e]"
+          className="h-12 w-full rounded-full bg-[#14864A] font-bold text-white hover:bg-[#10733e] focus-visible:ring-[#14864a]/40"
         >
           {isSubmitting && <Spinner />}
           {isSubmitting ? "Membuat akun..." : "Daftar"}
