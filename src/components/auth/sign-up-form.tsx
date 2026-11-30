@@ -138,7 +138,7 @@ export function SignUpForm() {
               id="sign-up-agree"
               checked={hasAgreed}
               onCheckedChange={setHasAgreed}
-              className="mt-0.5 data-checked:border-[#14864A] data-checked:bg-[#14864A]"
+              className="mt-0.5 border-[#0d4f30] focus-visible:border-[#0d4f30] data-checked:border-[#0d4f30] data-checked:bg-[#0d4f30] data-checked:text-white dark:data-checked:bg-[#0d4f30]"
             />
             <Label htmlFor="sign-up-agree" className="text-sm font-normal leading-snug text-[#0d4f30]">
               <span>
