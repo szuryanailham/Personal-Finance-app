@@ -7,13 +7,19 @@ import { getSessionToken } from "@/lib/auth"
 import { completeGuidance, fetchGuidanceStatus } from "@/lib/api/guidance"
 import { getTutorial, type TutorialId } from "@/lib/guidance/tutorials"
 import { createTutorialRunner } from "@/lib/guidance/runner"
-import { WelcomeScreen } from "./welcome-screen"
 import { Spinner } from "@/components/ui/spinner"
 
-const APP_PATHS = ["/dashboard", "/category", "/transaction", "/analysis", "/calender", "/summary", "/import", "/export", "/settings", "/guidance"]
+const APP_PATHS = ["/dashboard/overview", "/category", "/transaction", "/analysis", "/calender", "/summary", "/import", "/export", "/settings", "/guidance"]
 export const isGuidanceAppPath = (path: string) => APP_PATHS.some((base) => path === base || path.startsWith(`${base}/`))
 
-const GuidanceContext = createContext<{ startTutorial: (id: TutorialId) => void; busy: boolean } | null>(null)
+const GuidanceContext = createContext<{
+  startTutorial: (id: TutorialId) => void
+  busy: boolean
+  setActionOpen: (target: string, open: boolean) => void
+  completeAction: (target: string) => boolean
+  onboardingCompleted: boolean | null
+  finishOnboarding: () => void
+} | null>(null)
 
 export function useGuidance() {
   const value = useContext(GuidanceContext)
@@ -28,14 +34,17 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const session = useRef<string | null>(null)
   const status = useRef<boolean | null>(null)
   const checked = useRef(false)
-  const attempted = useRef(false)
   const saving = useRef(false)
   const runner = useRef<ReturnType<typeof createTutorialRunner> | null>(null)
-  const [showWelcome, setShowWelcome] = useState(false)
-  const [statusReady, setStatusReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [loadingStatus, setLoadingStatus] = useState(false)
+  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null)
+  const [required, setRequired] = useState(false)
   const [loadingStep, setLoadingStep] = useState(false)
+  const [stepError, setStepError] = useState<string | null>(null)
+  const setActionOpen = useCallback((target: string, open: boolean) => {
+    runner.current?.setActionOpen(target, open)
+  }, [])
+  const completeAction = useCallback((target: string) => runner.current?.completeAction(target) ?? false, [])
 
   const persistCompletion = useCallback(async function persistCompletion(expectedToken = session.current) {
     if (!expectedToken || getSessionToken() !== expectedToken || session.current !== expectedToken) return
@@ -44,10 +53,13 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     const token = session.current
     try {
       await completeGuidance()
-      if (session.current === token) status.current = true
+      if (session.current === token) {
+        status.current = true
+        setOnboardingCompleted(true)
+      }
     } catch {
       if (session.current === token && getSessionToken() === token) {
-        toast.error("Panduan ditutup, tetapi status belum tersimpan. Coba simpan kembali agar panduan tidak muncul pada login berikutnya.", {
+        toast.error("Panduan ditutup, tetapi status belum tersimpan. Kamu bisa mencoba menyimpan lagi.", {
           duration: 10000,
           action: { label: "Coba simpan", onClick: () => void persistCompletion(token) },
         })
@@ -57,56 +69,70 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const finishOnboarding = useCallback(() => {
+    const token = getSessionToken()
+    if (!token || session.current !== token) return
+    setOnboardingCompleted(true)
+    void persistCompletion(token)
+  }, [persistCompletion])
+
   const startTutorial = useCallback((id: TutorialId) => {
-    if (!getSessionToken() || !document.querySelector("[data-guidance-shell]")) return
+    if (runner.current?.canSkip === false || !getSessionToken() || (id !== "firstTransaction" && !document.querySelector("[data-guidance-shell]"))) return
     const tutorial = getTutorial(id, window.matchMedia("(max-width: 767px)").matches)
     if (!tutorial) return
-    attempted.current = true
-    setShowWelcome(false)
     runner.current?.destroy()
     setBusy(true)
+    setStepError(null)
     runner.current = createTutorialRunner({
       steps: tutorial.steps,
       navigate: (path) => router.push(path),
-      onLoading: setLoadingStep,
+      onLoading: (loading) => {
+        setLoadingStep(loading)
+        if (loading) setStepError(null)
+      },
       onFinish: () => {
         runner.current = null
         setBusy(false)
+        setRequired(false)
         if (id === "initial") void persistCompletion()
       },
       onError: (error) => {
+        if (runner.current?.canSkip === false) {
+          setStepError("Langkah panduan belum siap. Coba muat ulang langkah ini.")
+          return
+        }
         runner.current = null
         setBusy(false)
         toast.error(error instanceof Error ? error.message : "Panduan tidak dapat dimulai. Coba lagi dari Pusat Panduan.")
       },
     })
+    setRequired(!runner.current.canSkip)
     runner.current.start()
   }, [persistCompletion, router])
 
   useEffect(() => {
-    if (!isGuidanceAppPath(pathname)) {
+    if (pathname !== "/dashboard" && !isGuidanceAppPath(pathname)) {
+      if (runner.current?.canSkip === false && getSessionToken()) return
       runner.current?.destroy()
       runner.current = null
       session.current = null
       checked.current = false
-      attempted.current = false
       status.current = null
       void Promise.resolve().then(() => {
         if (session.current !== null) return
         setBusy(false)
-        setShowWelcome(false)
-        setStatusReady(false)
-        setLoadingStatus(false)
+        setOnboardingCompleted(null)
+        setRequired(false)
         setLoadingStep(false)
+        setStepError(null)
       })
       return
     }
     const token = getSessionToken()
-    if (!token || !document.querySelector("[data-guidance-shell]")) return
+    if (!token || (pathname !== "/dashboard" && !document.querySelector("[data-guidance-shell]"))) return
     if (session.current !== token) {
       session.current = token
       checked.current = false
-      attempted.current = false
       status.current = null
     }
     if (checked.current) return
@@ -114,25 +140,20 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
     // Keep the same request through Strict Mode effect replay and route changes.
     void Promise.resolve().then(async () => {
       if (session.current !== token || getSessionToken() !== token) return
-      setLoadingStatus(true)
       try {
         const result = await fetchGuidanceStatus()
         if (session.current !== token || getSessionToken() !== token) return
         // A slow GET must not overwrite a completion saved while it was pending.
         if (status.current !== true) status.current = result.isGuidanceCompleted
-        if (!status.current && !attempted.current) setShowWelcome(true)
+        setOnboardingCompleted((completed) => completed || result.isGuidanceCompleted)
       } catch {
         if (session.current === token && getSessionToken() === token) {
+          setOnboardingCompleted((completed) => completed ?? false)
           toast.error("Status panduan belum dapat dimuat. Kamu tetap bisa membuka tutorial dari Pusat Panduan.")
-        }
-      } finally {
-        if (session.current === token) {
-          setLoadingStatus(false)
-          setStatusReady(true)
         }
       }
     })
-  }, [pathname, startTutorial])
+  }, [pathname])
 
   useEffect(() => {
     // Restore the current step after external navigation or a responsive layout change.
@@ -143,36 +164,36 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (isGuidanceAppPath(pathname)) runner.current?.resume()
+    if (isGuidanceAppPath(pathname) || (runner.current?.canSkip === false && getSessionToken())) runner.current?.resume()
   }, [pathname])
 
   useEffect(() => () => runner.current?.destroy(), [])
 
-  const inApp = isGuidanceAppPath(pathname)
-  const blocked = inApp && (!statusReady || showWelcome)
+  const showStepStatus = ((isGuidanceAppPath(pathname) || required) && loadingStep) || stepError !== null
   return (
-    <GuidanceContext.Provider value={{ startTutorial, busy: busy || loadingStatus }}>
-      <div inert={blocked} hidden={blocked}>{children}</div>
-      {inApp && statusReady && showWelcome && (
-        <WelcomeScreen
-          onStart={() => startTutorial("initial")}
-          onSkip={() => {
-            attempted.current = true
-            setShowWelcome(false)
-            void persistCompletion()
-          }}
-        />
-      )}
-      {inApp && !statusReady && (
-        <div role="status" className="fixed inset-0 z-[10000] flex items-center justify-center gap-3 bg-[#F7FBF8] text-sm text-slate-600">
-          <Spinner /> Memuat Artoku…
-        </div>
-      )}
-      {inApp && (loadingStatus || loadingStep) && (
-        <div role="status" className="fixed inset-x-4 top-4 z-[10001] mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg">
-          <Spinner />
-          {loadingStatus ? "Memuat status panduan…" : "Menyiapkan langkah panduan…"}
-          {loadingStep && <button type="button" onClick={() => runner.current?.skip()} className="font-medium text-[#14864A] underline">Lewati tutorial</button>}
+    <GuidanceContext.Provider value={{
+      startTutorial,
+      busy,
+      setActionOpen,
+      completeAction,
+      onboardingCompleted,
+      finishOnboarding,
+    }}>
+      <div className="contents" inert={required && showStepStatus}>{children}</div>
+      {showStepStatus && (
+        <div className={required ? "fixed inset-0 z-[10001] bg-black/55" : "contents"}>
+          <div className="fixed inset-x-4 top-4 z-[10001] mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg">
+            <span role="status" className="flex items-center gap-2">
+              {loadingStep && <Spinner />}
+              {stepError ?? "Menyiapkan langkah panduan…"}
+            </span>
+            {stepError && (
+              <button type="button" onClick={() => runner.current?.resume()} className="font-medium text-[#14864A] underline">Coba lagi</button>
+            )}
+            {!required && (
+              <button type="button" onClick={() => runner.current?.skip()} className="font-medium text-[#14864A] underline">Lewati tutorial</button>
+            )}
+          </div>
         </div>
       )}
     </GuidanceContext.Provider>

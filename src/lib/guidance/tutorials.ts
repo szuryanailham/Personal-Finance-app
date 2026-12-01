@@ -5,6 +5,7 @@ export interface TutorialStep {
   mobileTarget?: string
   mobileTitle?: string
   mobileDescription?: string
+  guidedAction?: boolean
   title: string
   description: string
 }
@@ -18,13 +19,13 @@ const category: TutorialStep = {
   description: "Mulai dengan membuat kategori transaksi agar pemasukan dan pengeluaranmu lebih terorganisir. Isi nama dan jenis kategori, lalu simpan. Kategori yang sudah dibuat dapat dikelola di daftar kategori.",
 }
 const transaction: TutorialStep = {
-  path: "/dashboard", target: "add-transaction",
+  path: "/dashboard/overview", target: "add-transaction",
   mobileDescription: "Ketuk tombol + di tengah navigasi bawah. Isi judul, kategori, jumlah, dan tanggal transaksi, lalu simpan. Jika kategori belum tersedia, ketuk Create New Category di bawah kolom Kategori.",
   title: "Catat pemasukan dan pengeluaran",
   description: "Catat pemasukan dan pengeluaranmu untuk mulai memahami ke mana uangmu digunakan. Klik Add Transaction untuk membuka form transaksi. Di ponsel, gunakan tombol +. Isi kategori, nominal, dan tanggal, lalu simpan.",
 }
 const summary: TutorialStep = {
-  path: "/dashboard", target: "summary",
+  path: "/dashboard/overview", target: "summary",
   title: "Pahami kondisi keuanganmu",
   description: "Pantau kondisi keuanganmu melalui ringkasan saldo dan aktivitas keuangan. Lihat pemasukan, pengeluaran, serta tabungan. Di ponsel, geser kartu untuk melihat ringkasan lainnya.",
 }
@@ -39,12 +40,32 @@ const calendar: TutorialStep = {
   description: "Gunakan kalender untuk melihat dan meninjau transaksi berdasarkan tanggal. Pindah bulan dengan tombol panah, lalu pilih tanggal untuk melihat rincian transaksinya.",
 }
 const completion: TutorialStep = {
-  path: "/dashboard",
+  path: "/dashboard/overview",
   title: "Selamat!",
   description: "Selamat! Kamu sudah mengenal fitur utama Artoku. Sekarang saatnya mulai mengelola keuanganmu.",
 }
 
 export const TUTORIALS = {
+  firstTransaction: {
+    title: "Catat pengeluaran pertamamu",
+    description: "Buat kategori pengeluaran, atur anggarannya, lalu catat transaksi pertama.",
+    steps: [
+      {
+        path: "/dashboard/overview",
+        target: "add-category",
+        guidedAction: true,
+        title: "Buat kategori dan atur anggaran",
+        description: "Klik Add Category. Buat kategori bertipe Expense, misalnya Makan, lalu isi anggaran sebelum menekan Tambah Kategori.",
+      },
+      {
+        ...transaction,
+        guidedAction: true,
+        title: "Catat transaksi pertamamu",
+        description: "Klik Add Transaction. Pilih kategori yang tadi kamu buat, isi nominal dan tanggal, lalu simpan.",
+        mobileDescription: "Ketuk tombol +. Pilih kategori yang tadi kamu buat, isi nominal dan tanggal, lalu simpan.",
+      },
+    ],
+  },
   initial: {
     title: "Mulai menggunakan Artoku",
     description: "Kenali lima fitur utama, mulai dari kategori hingga kalender transaksi.",
@@ -74,11 +95,11 @@ export const TUTORIALS = {
     title: "Filter Summary (Ringkasan)",
     description: "Sesuaikan periode saldo, pemasukan, pengeluaran, dan tabungan pada ringkasan.",
     steps: [{
-      path: "/dashboard", target: "summary-filter",
+      path: "/dashboard/overview", target: "summary-filter",
       title: "Pilih periode ringkasan",
       description: "Klik ikon Filter di header Dashboard. Pilih Tahunan, Bulanan, atau Mingguan untuk menampilkan ringkasan periode tersebut. Di ponsel, gunakan ikon Filter di bagian atas halaman.",
     }, {
-      path: "/dashboard", target: "summary-filter",
+      path: "/dashboard/overview", target: "summary-filter",
       title: "Gunakan rentang tanggal sendiri",
       description: "Pilih Atur Sendiri, lalu isi Tanggal mulai dan Tanggal akhir. Tanggal akhir harus sama atau setelah tanggal mulai. Klik Terapkan Filter (Terapkan di ponsel), lalu periksa perubahan kartu ringkasan. Gunakan Batal untuk menutup tanpa menerapkan pilihan. Untuk kembali ke periode bulanan, buka filter dan terapkan Bulanan.",
     }],
@@ -116,11 +137,11 @@ export const TUTORIALS = {
   transfer: {
     title: "Import dan export transaksi", description: "Pelajari cara mengunggah catatan dan mengunduh transaksi.",
     steps: [{
-      path: "/dashboard", target: "import", mobilePath: "/import", mobileTarget: "import-form",
+      path: "/dashboard/overview", target: "import", mobilePath: "/import", mobileTarget: "import-form",
       title: "Import transaksi",
       description: "Gunakan Import untuk mengunggah file CSV atau XLSX. Siapkan kategori dan gunakan template Artoku, lalu periksa hasil import sebelum menyimpan transaksi.",
     }, {
-      path: "/dashboard", target: "export", mobilePath: "/export", mobileTarget: "export-form",
+      path: "/dashboard/overview", target: "export", mobilePath: "/export", mobileTarget: "export-form",
       title: "Export transaksi",
       description: "Gunakan Export untuk mengunduh transaksi. Pilih format file dan rentang transaksi, lalu unduh sebagai arsip keuanganmu.",
     }],

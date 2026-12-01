@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { landingInter } from "./landing-fonts";
 import artokuLogo from "@/components/images/icons/logo-light.png";
-import { SIGN_UP_PATH } from "@/lib/auth";
+import { DEFAULT_AUTHED_PATH, SIGN_UP_PATH } from "@/lib/auth";
 
 interface HomeNavbarProps {
   isLoggedIn: boolean;
@@ -22,7 +22,7 @@ export function HomeNavbar({ isLoggedIn }: HomeNavbarProps) {
           <Image src={artokuLogo} alt="Artoku" loading="eager" className="h-10 w-auto" />
         </Link>
         <Link
-          href={isLoggedIn ? "/transaction" : SIGN_UP_PATH}
+          href={isLoggedIn ? DEFAULT_AUTHED_PATH : SIGN_UP_PATH}
           className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#14864a] px-5 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a]"
         >
           Mulai Catat

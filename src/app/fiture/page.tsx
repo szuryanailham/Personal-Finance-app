@@ -8,7 +8,7 @@ import { landingHeading, landingInter } from "@/components/home/landing-fonts";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { MainFeaturesSection } from "@/components/features/main-features-section";
 import { HomeFooter } from "@/components/home/home-footer";
-import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, isSessionValid } from "@/lib/auth";
+import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, DEFAULT_AUTHED_PATH, isSessionValid, SIGN_UP_PATH } from "@/lib/auth";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Fitur Aplikasi Pencatat Keuangan | Artoku",
@@ -42,8 +42,8 @@ export default async function FiturPage() {
                 Catat pemasukan, pengeluaran, dan pantau aktivitas keuangan dengan mudah bersama Artoku agar keuanganmu lebih teratur.
               </p>
               <div className="mt-8 flex w-full flex-col gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:gap-4 lg:flex-wrap">
-                <Link href="/sign-up" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#14864A] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14864A]">
-                  Coba Artoku Sekarang
+                <Link href={isLoggedIn ? DEFAULT_AUTHED_PATH : SIGN_UP_PATH} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#14864A] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14864A]">
+                  Mulai Catat
                 </Link>
                 <Link href="#features" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#14864A] bg-white px-7 py-3 text-sm font-semibold text-[#0d4f30] transition-colors hover:bg-[#ddf5e6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#14864A]">
                   Jelajahi Fitur

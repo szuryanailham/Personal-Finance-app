@@ -7,7 +7,7 @@ export function MobileHeader() {
   return (
     <header className="sticky top-0 z-40 bg-[#0d4e31]">
       <div className="flex h-16 items-center gap-2 px-4">
-        <Link href="/dashboard" aria-label="Beranda Artoku" className="shrink-0">
+        <Link href="/dashboard/overview" aria-label="Beranda Artoku" className="shrink-0">
           <Image src={artokuLogo} alt="Artoku" preload unoptimized width={208} height={62} className="h-auto w-[104px]" />
         </Link>
 

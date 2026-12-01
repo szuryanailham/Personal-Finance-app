@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { CircleCheckIcon, PlusIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup } from "@/components/ui/field"
 import createTransactionIcon from "@/components/images/icons/icon-create-transaction.svg"
+import kokuAdventure from "@/components/images/illustrations/koku_petualang.webp"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
@@ -28,6 +29,8 @@ import { toTransactionInput } from "./transaction-form"
 import { wait, withMinLoading } from "@/lib/async"
 import { useTransactionRevision } from "./transaction-revision-context"
 import { toLocalDateString } from "@/lib/date"
+import { useGuidance } from "@/components/guidance/guidance-provider"
+import { OnboardingAppStep } from "@/components/guidance/onboarding-app-step"
 
 const INPUT_CLASS = "h-11 px-3"
 const SUCCESS_ALERT_MS = 1500
@@ -43,22 +46,33 @@ interface AddTransactionDialogProps {
 
 // Dialog dikontrol dari luar (dibuka lewat tombol AddActionMenu)
 export function AddTransactionDialog({ open, onOpenChange }: AddTransactionDialogProps) {
+  const { setActionOpen, completeAction, finishOnboarding } = useGuidance()
+  useLayoutEffect(() => {
+    if (!open) return
+    setActionOpen("add-transaction", true)
+    return () => setActionOpen("add-transaction", false)
+  }, [open, setActionOpen])
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [closingStep, setClosingStep] = useState<"app" | "celebration" | null>(null)
   const [dateState, setDateState] = useState(() => ({
     open,
     date: open ? toLocalDateString(new Date()) : "",
   }))
   const { notifyTransactionsChanged } = useTransactionRevision()
   // Form tetap terkunci selama request berjalan dan selama alert sukses tampil
-  const isLocked = isSubmitting || isSuccess
+  const isLocked = isSubmitting || isSuccess || closingStep !== null
 
-  // Adjust only the date when the controlled dialog opens, before rendering its children.
+  // Keep the current content during the closing animation and reset it on the next open.
   if (dateState.open !== open) {
-    if (!open) setCategoryOpen(false)
+    if (open) {
+      setClosingStep(null)
+    } else {
+      setCategoryOpen(false)
+    }
     setDateState({
       open,
       date: open ? toLocalDateString(new Date()) : dateState.date,
@@ -100,10 +114,48 @@ export function AddTransactionDialog({ open, onOpenChange }: AddTransactionDialo
 
     // Tabel, stat, dan chart langsung fetch ulang di belakang dialog
     notifyTransactionsChanged()
+    if (completeAction("add-transaction")) {
+      setClosingStep("app")
+      return
+    }
     // Tampilkan alert sukses sesaat, baru tutup dialog
     setIsSuccess(true)
     await wait(SUCCESS_ALERT_MS)
     closeDialog()
+  }
+
+  if (closingStep === "app") {
+    return (
+      <Dialog open={open}>
+        <DialogContent key="app" showCloseButton={false} className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto p-5 sm:max-w-md sm:p-7">
+          <OnboardingAppStep onContinue={() => setClosingStep("celebration")} />
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  if (closingStep === "celebration") {
+    function finishCelebration() {
+      finishOnboarding()
+      closeDialog()
+    }
+
+    return (
+      <Dialog open={open}>
+        <DialogContent key="celebration" showCloseButton={false} className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto p-5 text-center sm:max-w-md sm:p-7">
+          <Image src={kokuAdventure} alt="" sizes="224px" className="mx-auto h-44 w-56 object-contain sm:h-52" />
+          <DialogHeader className="items-center text-center">
+            <DialogTitle className="text-2xl font-bold">Selamat!</DialogTitle>
+            <DialogDescription className="text-base">
+              Transaksi pertamamu berhasil dicatat. Mari mulai petualangan keuanganmu!
+            </DialogDescription>
+          </DialogHeader>
+          <Button type="button" onClick={finishCelebration} className="min-h-12 w-full bg-[#14864A] text-white hover:bg-[#10733e]">
+            Mulai Perjalanan
+          </Button>
+        </DialogContent>
+      </Dialog>
+    )
   }
 
   return (

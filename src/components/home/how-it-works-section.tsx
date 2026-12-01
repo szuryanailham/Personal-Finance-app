@@ -22,7 +22,7 @@ const categories = [
   { label: "Jajan", amount: "Rp38.000", bar: "w-[16%] bg-[#c8f169]", icon: Cookie },
 ];
 
-export function HowItWorksSection({ transactionHref }: { transactionHref: string }) {
+export function HowItWorksSection({ startHref, transactionHref }: { startHref: string; transactionHref: string }) {
   return (
     <section id="how-it-works" aria-labelledby="how-it-works-title" className="bg-[#fbf7ef] font-(family-name:--font-landing-inter)">
       <div className="mx-auto grid max-w-[70rem] items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2 lg:w-[80%] lg:gap-12 lg:px-0 lg:py-16">
@@ -48,7 +48,7 @@ export function HowItWorksSection({ transactionHref }: { transactionHref: string
             ))}
           </ol>
 
-          <Link href={transactionHref} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0d4f30] px-5 text-sm font-bold text-white hover:bg-[#146440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d4f30]">
+          <Link href={startHref} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0d4f30] px-5 text-sm font-bold text-white hover:bg-[#146440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d4f30]">
             Mulai Catat di Artoku
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>

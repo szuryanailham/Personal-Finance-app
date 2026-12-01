@@ -34,22 +34,48 @@ export function createTutorialRunner({ steps, navigate, onFinish, onError, onLoa
   onError: (error: unknown) => void
   onLoading: (loading: boolean) => void
 }) {
+  const canSkip = !steps.some((step) => step.guidedAction)
   let instance: Driver | undefined
   let pending: AbortController | undefined
   let stopped = false
   let index = 0
+  let actionOpen = false
+
+  function isGuidedAction(target: string) {
+    return !stopped && steps[index].guidedAction && steps[index].target === target
+  }
+
+  function setActionOpen(target: string, open: boolean) {
+    if (!isGuidedAction(target) || actionOpen === open) return
+    actionOpen = open
+    if (open) {
+      clear()
+      onLoading(false)
+    } else {
+      void show(index)
+    }
+  }
+
+  function completeAction(target: string) {
+    if (!actionOpen || !isGuidedAction(target)) return false
+    actionOpen = false
+    if (index === steps.length - 1) finish()
+    else void show(index + 1)
+    return true
+  }
 
   function onKeyUp(event: KeyboardEvent) {
     const target = event.target
     if (target instanceof HTMLElement &&
       (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+    if (event.key === "ArrowRight" && steps[index].guidedAction) return
     event.preventDefault()
     event.stopImmediatePropagation()
     if (event.key === "ArrowRight") {
       if (index === steps.length - 1) finish()
       else void show(index + 1)
-    } else if (index > 0) void show(index - 1)
+    } else if (canSkip && index > 0) void show(index - 1)
   }
 
   function clear() {
@@ -72,7 +98,7 @@ export function createTutorialRunner({ steps, navigate, onFinish, onError, onLoa
     onFinish()
   }
   async function show(nextIndex: number) {
-    if (stopped) return
+    if (stopped || actionOpen) return
     clear()
     index = nextIndex
     const step = steps[index]
@@ -95,13 +121,17 @@ export function createTutorialRunner({ steps, navigate, onFinish, onError, onLoa
         stageRadius: 16,
         stagePadding: 6,
         overlayOpacity: 0.55,
-        allowClose: true,
+        allowClose: canSkip,
         disableActiveInteraction: false,
         allowKeyboardControl: true,
-        onDestroyStarted: finish,
+        onDestroyStarted: () => { if (canSkip) finish() },
         // Keyboard arrows must use the same route-aware controls as the buttons.
-        onNextClick: () => last ? finish() : void show(index + 1),
-        onPrevClick: () => { if (index > 0) void show(index - 1) },
+        onNextClick: () => {
+          if (step.guidedAction) return
+          if (last) finish()
+          else void show(index + 1)
+        },
+        onPrevClick: () => { if (canSkip && index > 0) void show(index - 1) },
         onPopoverRender(popover) {
           popover.closeButton.setAttribute("aria-label", "Lewati tutorial")
           // Single-element highlights use custom controls for navigation across routes.
@@ -118,10 +148,14 @@ export function createTutorialRunner({ steps, navigate, onFinish, onError, onLoa
             popover.footerButtons.append(control)
             return control
           }
-          button("Lewati", finish, "artoku-guidance-skip")
-          if (index > 0) button("Kembali", () => void show(index - 1), "driver-popover-prev-btn")
-          const next = button(last ? "Selesai" : "Lanjut", () => last ? finish() : void show(index + 1), "driver-popover-next-btn")
-          next.focus()
+          if (canSkip) button("Lewati", finish, "artoku-guidance-skip")
+          if (canSkip && index > 0) button("Kembali", () => void show(index - 1), "driver-popover-prev-btn")
+          if (step.guidedAction) {
+            if (element instanceof HTMLElement) element.focus()
+          } else {
+            const next = button(last ? "Selesai" : "Lanjut", () => last ? finish() : void show(index + 1), "driver-popover-next-btn")
+            next.focus()
+          }
         },
       })
       // highlight() has no Driver tour index, so handle arrows for our route-aware steps.
@@ -131,14 +165,15 @@ export function createTutorialRunner({ steps, navigate, onFinish, onError, onLoa
         popover: {
           title: mobile ? step.mobileTitle ?? step.title : step.title,
           description: mobile ? step.mobileDescription ?? step.description : step.description,
-          side: "bottom", align: "center", showButtons: ["close"],
+          side: "bottom", align: "center", showButtons: canSkip ? ["close"] : [],
         },
       })
     } catch (error) {
       if (controller.signal.aborted || stopped) return
-      destroy()
+      if (canSkip) destroy()
+      else onLoading(false)
       onError(error)
     }
   }
-  return { start: () => void show(0), destroy, resume: () => void show(index), skip: finish }
+  return { start: () => void show(0), destroy, resume: () => void show(index), canSkip, skip: () => { if (canSkip) finish() }, setActionOpen, completeAction }
 }

@@ -19,7 +19,7 @@ import { useImportedTransactions } from "@/lib/import-store"
 
 const IMPORT_PATH = "/import"
 // Halaman transaksi belum punya versi mobile, jadi setelah selesai kembali ke beranda
-const EXIT_PATH = "/dashboard"
+const EXIT_PATH = "/dashboard/overview"
 
 interface MobileImportReviewProps {
   importId: string

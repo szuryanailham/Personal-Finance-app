@@ -2,26 +2,28 @@ import { Flag, LockKeyhole, Zap } from "lucide-react";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import { landingHeading } from "@/components/home/landing-fonts";
-import kokuDialog from "@/components/images/illustrations/koku_dialog.webp";
 import kokuStill from "@/components/images/illustrations/koku/hore-transparent.png";
+import kokuPetualang from "@/components/images/illustrations/koku_petualang.webp";
 
 const { props: { alt, ...animatedKoku } } = getImageProps({
-  src: kokuDialog,
+  src: kokuPetualang,
   alt: "Koku",
   unoptimized: true,
+  loading: "eager",
   className: "aspect-square w-full object-contain",
 });
 
 export function SignUpOnboarding() {
   return (
     <section aria-labelledby="onboarding-title" className="flex flex-1 flex-col pt-3 sm:pt-6">
-      <div className="mx-auto w-full max-w-[23rem] motion-safe:w-[92%] motion-safe:max-w-[21rem] motion-reduce:grid motion-reduce:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] motion-reduce:items-center motion-reduce:gap-2">
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-3">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={kokuStill.src} />
           <img {...animatedKoku} alt={alt} />
         </picture>
-        <p className="rounded-2xl rounded-bl-sm border border-[#0d4f30]/15 bg-white p-3 text-sm leading-relaxed font-semibold motion-safe:sr-only sm:p-4">
-          Mau bantu aku? Catat satu transaksi setiap hari supaya aku punya energi buat maju di Peta Keuangan.
+        <p className="relative rounded-2xl border border-[#0d4f30]/15 bg-white p-3 text-sm leading-relaxed font-semibold before:absolute before:top-1/2 before:-left-[6px] before:size-2.5 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-[#0d4f30]/15 before:bg-white before:content-[''] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both motion-safe:delay-200 motion-safe:duration-500 sm:p-4">
+          <strong className="mb-1 block text-[#0d4f30]">Mau bantu aku?</strong>
+          Catat satu transaksi setiap hari supaya aku punya energi buat maju di Peta Keuangan.
         </p>
       </div>
 
@@ -32,7 +34,7 @@ export function SignUpOnboarding() {
       <section aria-labelledby="finance-map-title" className="mt-5 rounded-3xl bg-[#ddf5e6] p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2 text-[#0d4f30]">
           <h2 id="finance-map-title" className="font-bold">Peta Keuangan</h2>
-          <span className="text-xs font-medium">3 titik</span>
+          <span className="text-xs font-medium">Level 1</span>
         </div>
         <ol className="space-y-2">
           <li className="flex min-h-13 items-center gap-2.5 rounded-2xl border-2 border-[#eab500] bg-white px-2.5 py-2 text-sm font-bold sm:gap-3 sm:px-3">

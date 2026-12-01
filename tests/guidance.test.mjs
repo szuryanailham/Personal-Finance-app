@@ -36,7 +36,7 @@ test('guidance API accepts direct and enveloped statuses and PATCHes true', asyn
   assert.equal(options.body.isGuidanceCompleted, true)
 })
 
-function harness(mobile = false) {
+function harness(mobile = false, guided = false) {
   const instances = []
   const targets = new Map()
   const listeners = new Map()
@@ -75,17 +75,54 @@ function harness(mobile = false) {
   const errors = []
   const runner = api.createTutorialRunner({
     steps: [
-      { path: '/category', target: 'category', title: 'Category', description: '' },
-      { path: '/dashboard', title: 'Done', description: '' },
+      { path: '/category', target: 'category', guidedAction: guided, title: 'Category', description: '' },
+      { path: '/dashboard', guidedAction: guided, target: guided ? 'transaction' : undefined, title: 'Done', description: '' },
     ],
     navigate: path => { location.pathname = path },
     onFinish: () => completed++, onError: error => errors.push(error), onLoading() {},
   })
   const visible = { getClientRects: () => [1], getAttribute: () => null }
   targets.set('[data-guidance="category"]', [{ ...visible, hidden: true }, visible])
+  targets.set('[data-guidance="transaction"]', [visible])
   return { ...api, instances, runner, location, visible, errors, listeners, completed: () => completed }
 }
 const settle = () => new Promise(resolve => setImmediate(resolve))
+
+test('live demo pauses for dialogs, resumes on cancel, and advances after save', async () => {
+  const h = harness(false, true)
+  h.runner.start()
+  await settle()
+  const first = h.instances[0]
+  assert.equal(first.config.allowClose, false)
+  assert.equal(first.step.popover.showButtons.length, 0)
+  assert.equal(first.popover.footerButtons.children.length, 0)
+  h.runner.skip()
+  first.config.onDestroyStarted()
+  first.config.onNextClick()
+  h.listeners.get("keyup")({ key: "ArrowRight", target: null })
+  assert.equal(h.completed(), 0)
+  assert.equal(first.destroyed, false)
+  assert.equal(h.location.pathname, '/category')
+
+  h.runner.setActionOpen('category', true)
+  assert.equal(h.instances[0].destroyed, true)
+  assert.equal(h.runner.completeAction('transaction'), false)
+  h.runner.setActionOpen('category', false)
+  await settle()
+  assert.equal(h.instances.length, 2)
+
+  h.runner.setActionOpen('category', true)
+  assert.equal(h.runner.completeAction('category'), true)
+  await settle()
+  assert.equal(h.location.pathname, '/dashboard')
+  h.instances.at(-1).config.onPrevClick()
+  h.runner.skip()
+  assert.equal(h.location.pathname, '/dashboard')
+  assert.equal(h.completed(), 0)
+  h.runner.setActionOpen('transaction', true)
+  assert.equal(h.runner.completeAction('transaction'), true)
+  assert.equal(h.completed(), 1)
+})
 
 test('route-aware tutorial uses visible targets, keyboard navigation, and one completion', async () => {
   const h = harness()
