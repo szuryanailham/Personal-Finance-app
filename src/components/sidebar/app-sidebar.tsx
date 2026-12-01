@@ -60,8 +60,8 @@ export function AppSidebar() {
             {/* Home */}
             <SidebarMenuItem>
               <SidebarMenuButton
-                isActive={isMenuActive("/dashboard")}
-                render={<Link href="/dashboard" aria-current={isMenuActive("/dashboard") ? "page" : undefined} />}
+                isActive={isMenuActive("/dashboard/overview")}
+                render={<Link href="/dashboard/overview" aria-current={isMenuActive("/dashboard/overview") ? "page" : undefined} />}
                 className="gap-3 px-3 h-auto"
               >
                 <div className="size-6 relative">
@@ -168,7 +168,7 @@ export function AppSidebar() {
             {/* Security */}
             <SidebarMenuItem>
               <SidebarMenuButton
-                render={<Link href="/dashboard" />}
+                render={<Link href="/dashboard/overview" />}
                 className="gap-3 px-3 py-2.5 h-auto"
               >
                 <span

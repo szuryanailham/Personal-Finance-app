@@ -11,7 +11,7 @@ import winkingMascot from "@/components/images/illustrations/koku/tenang-transpa
 import { cookies } from "next/headers";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { HomeFooter } from "@/components/home/home-footer";
-import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, isSessionValid, SIGN_UP_PATH } from "@/lib/auth";
+import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, DEFAULT_AUTHED_PATH, isSessionValid, SIGN_UP_PATH } from "@/lib/auth";
 
 const aboutInter = localFont({
   src: "../fonts/inter-latin.woff2",
@@ -99,7 +99,7 @@ export default async function AboutPage() {
                 Lewat ringkasan dan visualisasi keuangan, kamu jadi paham ke mana uangmu pergi dan pelan-pelan membangun kebiasaan yang lebih baik.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
-                <Link href={isLoggedIn ? "/transaction" : SIGN_UP_PATH} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#128247] px-6 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128247]">
+                <Link href={isLoggedIn ? DEFAULT_AUTHED_PATH : SIGN_UP_PATH} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#128247] px-6 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128247]">
                   Mulai Catat
                 </Link>
                 <Link href="#cerita-kami" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#128247] bg-white px-6 text-sm font-bold text-[#0d4f30] hover:bg-[#ddf5e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128247]">

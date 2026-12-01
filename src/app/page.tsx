@@ -28,6 +28,8 @@ export default async function Home() {
     cookieStore.get(AUTH_EXPIRED_AT_COOKIE)?.value,
   );
 
+  const startHref = isLoggedIn ? DEFAULT_AUTHED_PATH : SIGN_UP_PATH;
+
   return (
     <div className={`min-h-screen bg-white ${landingInter.variable} ${landingHeading.variable}`}>
       <HomeNavbar isLoggedIn={isLoggedIn} />
@@ -50,8 +52,8 @@ export default async function Home() {
                 <Link href="#features" className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[#14864a] px-5 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
                   Mulai Belajar <ArrowDown aria-hidden="true" className="size-4" />
                 </Link>
-                <Link href={isLoggedIn ? DEFAULT_AUTHED_PATH : SIGN_UP_PATH} className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#14864a] bg-white px-5 text-sm font-bold text-[#0d4f30] hover:bg-[#ddf5e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
-                  {isLoggedIn ? "Buka Dashboard" : "Coba Artoku"}
+                <Link href={startHref} className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#14864a] bg-white px-5 text-sm font-bold text-[#0d4f30] hover:bg-[#ddf5e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
+                  Mulai Catat
                 </Link>
               </div>
             </div>
@@ -69,7 +71,7 @@ export default async function Home() {
         </section>
         <ValuePropositionSection />
         <ShortLessonSection transactionHref={isLoggedIn ? "/transaction" : SIGN_UP_PATH} />
-        <HowItWorksSection transactionHref={isLoggedIn ? "/transaction" : SIGN_UP_PATH} />
+        <HowItWorksSection startHref={startHref} transactionHref={isLoggedIn ? "/transaction" : SIGN_UP_PATH} />
       </main>
       <HomeFooter isLoggedIn={isLoggedIn} />
     </div>

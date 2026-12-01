@@ -12,7 +12,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { ACCENT_OUTLINE_CLASS } from "@/lib/styles"
 
 const ACTION_BUTTON_CLASS = `min-w-28 px-5 ${ACCENT_OUTLINE_CLASS}`
-const DASHBOARD_PATH = "/dashboard"
+const DASHBOARD_PATH = "/dashboard/overview"
 
 interface HeadDashboardProps {
   title: string

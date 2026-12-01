@@ -20,7 +20,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS_LEFT: NavItem[] = [
-  { label: "Beranda", href: "/dashboard", icon: HouseIcon },
+  { label: "Beranda", href: "/dashboard/overview", icon: HouseIcon },
   { label: "Analisis", href: "/analysis", icon: ChartPieIcon },
 ];
 

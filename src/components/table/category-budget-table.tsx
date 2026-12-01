@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useLayoutEffect, useState } from "react"
 import { Ellipsis, Pencil, Plus, SearchIcon, Trash2 } from "lucide-react"
 import { CategoryManagerContent } from "@/components/header/category-manager-content"
 import { useCategoryManager } from "@/components/header/use-category-manager"
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { cn } from "@/lib/utils"
+import { useGuidance } from "@/components/guidance/guidance-provider"
 
 const MOBILE_CATEGORY_LIMIT = 5
 const PAGE_SIZE_OPTIONS = [5, 10, 20] as const
@@ -62,6 +63,12 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
   const manager = useCategoryManager(true)
   const { setEditing, reset, isLoading, error } = manager
   const [open, setOpen] = useState(false)
+  const { setActionOpen, completeAction } = useGuidance()
+  useLayoutEffect(() => {
+    if (!open) return
+    setActionOpen("add-category", true)
+    return () => setActionOpen("add-category", false)
+  }, [open, setActionOpen])
   const [deleting, setDeleting] = useState<Category | null>(null)
   const categories = manager.categories.filter(category => category.type === "EXPENSE")
   const searchTerm = query.trim().toLocaleLowerCase()
@@ -88,9 +95,10 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
   }
 
   const handleSubmit: typeof manager.handleSubmit = async (input) => {
-    const closeAfterSave = compact && manager.editing !== null
+    const isCreating = manager.editing === null
+    const closeAfterSave = compact && !isCreating
     const saved = await manager.handleSubmit(input)
-    if (saved && closeAfterSave) handleOpenChange(false)
+    if (saved && ((isCreating && completeAction("add-category")) || closeAfterSave)) handleOpenChange(false)
     return saved
   }
 
@@ -101,6 +109,7 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
           <h2 id={titleId} className="text-base font-bold">Anggaran per kategori</h2>
           <Button
             type="button"
+            data-guidance="add-category"
             size="sm"
             className="shrink-0 bg-[#14864A] text-white hover:bg-[#10733e]"
             onClick={() => { reset(); setOpen(true) }}
@@ -115,6 +124,7 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
           <h2 id={titleId} className="text-base font-semibold sm:text-lg">Anggaran Kategori</h2>
           <Button
             size="lg"
+            data-guidance="add-category"
             aria-label="Tambah kategori"
             className="bg-[#14864A] px-2.5 text-white hover:bg-[#10733e] md:row-span-2 md:px-4"
             onClick={() => { reset(); setOpen(true) }}
@@ -188,18 +198,17 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
                       className={cn("font-medium", overBudget ? "text-red-600" : hasBudget ? "text-[#14864A]" : "text-muted-foreground")}
                       desktopOnly
                     />
-                    <td role="cell" className="col-span-2 flex justify-end md:hidden">
+                    {hasBudget && <td role="cell" className="col-span-2 flex justify-end md:hidden">
                       <span className={cn("rounded-full px-2 py-1 text-right text-xs font-semibold tabular-nums [overflow-wrap:anywhere]",
                         overBudget ? "bg-red-50 text-red-700" :
-                          !hasBudget || remaining === undefined ? "bg-muted text-muted-foreground" :
+                          remaining === undefined ? "bg-muted text-muted-foreground" :
                             remaining === 0 ? "bg-amber-100 text-amber-900" : "bg-[#daf3e4] text-[#0d4e31]"
                       )}>
-                        {!hasBudget ? "Belum ada anggaran" :
-                          remaining === undefined ? "Sisa anggaran —" :
+                        {remaining === undefined ? "Sisa anggaran —" :
                             overBudget ? `Melebihi ${currency.format(-remaining)}` :
                               remaining === 0 ? "Batas tercapai" : `Sisa ${currency.format(remaining)}`}
                       </span>
-                    </td>
+                    </td>}
                     <td role="cell" className="max-md:col-start-2 max-md:row-start-1 md:px-6 md:py-4">
                       <div className="flex justify-end">
                         <DropdownMenu>
@@ -283,7 +292,7 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{manager.editing ? "Edit Kategori" : "Tambah Kategori"}</DialogTitle>
-            <DialogDescription>Kelola kategori untuk transaksi kamu.</DialogDescription>
+            <DialogDescription>Pilih tipe Expense untuk menetapkan anggaran kategori pengeluaran.</DialogDescription>
           </DialogHeader>
           <CategoryManagerContent manager={{ ...manager, handleSubmit }} showTable={false} />
         </DialogContent>
