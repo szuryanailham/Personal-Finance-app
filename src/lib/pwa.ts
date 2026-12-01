@@ -1,1 +1,1 @@
-export const PWA_THEME_COLOR = "#12A59D"
+export const PWA_THEME_COLOR = "#14864A"
