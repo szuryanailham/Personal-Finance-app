@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { categoryCurrency } from "@/lib/category-appearance"
 import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -17,6 +17,7 @@ interface CategoryPanelProps {
 
 // Daftar kategori untuk halaman /category
 export function CategoryPanel({ enabled, className }: CategoryPanelProps) {
+  const categoryDialogTitleRef = useRef<HTMLHeadingElement>(null)
   const manager = useCategoryManager(enabled)
   const { categories, isLoading, error, editing, setEditing, handleDelete, reset } = manager
 
@@ -65,9 +66,9 @@ export function CategoryPanel({ enabled, className }: CategoryPanelProps) {
         </DialogContent>
       </Dialog>
       <Dialog open={editing !== null} onOpenChange={(open) => { if (!open) reset() }}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent initialFocus={categoryDialogTitleRef} className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Kategori</DialogTitle>
+            <DialogTitle ref={categoryDialogTitleRef} tabIndex={-1}>Edit Kategori</DialogTitle>
             <DialogDescription>Ubah pengaturan kategori {editing?.name}.</DialogDescription>
           </DialogHeader>
           {editing && <CategoryManagerContent manager={manager} showTable={false} />}
