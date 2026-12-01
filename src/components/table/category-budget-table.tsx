@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useLayoutEffect, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import { Ellipsis, Pencil, Plus, SearchIcon, Trash2 } from "lucide-react"
 import { CategoryManagerContent } from "@/components/header/category-manager-content"
 import { useCategoryManager } from "@/components/header/use-category-manager"
@@ -54,6 +54,7 @@ function BudgetUsage({ expense, budget }: { expense?: number; budget?: number })
 }
 
 export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) {
+  const categoryDialogTitleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
   const rowsId = useId()
   const [showAll, setShowAll] = useState(false)
@@ -289,9 +290,9 @@ export function CategoryBudgetTable({ compact = false }: { compact?: boolean }) 
         {error && !open && categories.length > 0 && <p role="alert" className="p-4 text-sm text-destructive">{error}</p>}
       </div>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent initialFocus={categoryDialogTitleRef} className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{manager.editing ? "Edit Kategori" : "Tambah Kategori"}</DialogTitle>
+            <DialogTitle ref={categoryDialogTitleRef} tabIndex={-1}>{manager.editing ? "Edit Kategori" : "Tambah Kategori"}</DialogTitle>
             <DialogDescription>Pilih tipe Expense untuk menetapkan anggaran kategori pengeluaran.</DialogDescription>
           </DialogHeader>
           <CategoryManagerContent manager={{ ...manager, handleSubmit }} showTable={false} />

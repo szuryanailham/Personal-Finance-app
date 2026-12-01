@@ -3,165 +3,218 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { RupiahAmountInput } from "@/components/header/rupiah-amount-input"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { LoadingState, Spinner } from "@/components/ui/spinner"
-import {
-  completeFinancialSetup,
-  fetchFinancialSetup,
-  skipFinancialSetup,
-  type FinancialSetupRequest,
-} from "@/lib/api/financial-setup"
 import { ApiError } from "@/lib/api/client"
+import { fetchFinancialSetup, skipFinancialSetup } from "@/lib/api/financial-setup"
+import { fetchReachCompleted, submitReach, type ReachAnswer } from "@/lib/api/reach"
 import { DEFAULT_AUTHED_PATH } from "@/lib/auth"
 
-const INPUT_CLASS = "h-10 px-3 text-sm sm:h-11"
-const DEFAULT_BALANCE = 5_000_000
-const DEFAULT_SAVINGS = 2_000_000
-// Batas backend: @Digits(integer = 13)
-const MAX_AMOUNT_DIGITS = 13
-const HTTP_CONFLICT = 409
-const BRAND_BUTTON_CLASS = "h-10 w-full text-sm sm:h-11 bg-[#14864A] text-white hover:bg-[#10733e]"
+const QUESTIONS = [
+  {
+    name: "occupation",
+    label: "Apa kegiatan utamamu saat ini?",
+    options: [
+      ["EMPLOYEE", "Karyawan"],
+      ["STUDENT", "Pelajar atau mahasiswa"],
+      ["SELF_EMPLOYED", "Wirausaha atau pekerja lepas"],
+    ],
+  },
+  {
+    name: "moneyChallenge",
+    label: "Apa tantangan keuangan terbesarmu?",
+    options: [
+      ["TRACK_SPENDING", "Mencatat pengeluaran"],
+      ["CONTROL_SPENDING", "Mengendalikan pengeluaran"],
+      ["SAVE_CONSISTENTLY", "Menabung secara rutin"],
+    ],
+  },
+  {
+    name: "monthlyGoal",
+    label: "Apa tujuan keuanganmu bulan ini?",
+    options: [
+      ["START_SAVING", "Mulai menabung"],
+      ["MAKE_BUDGET", "Membuat anggaran"],
+      ["REDUCE_SPENDING", "Mengurangi pengeluaran"],
+    ],
+  },
+] as const
 
-type SetupResult = { input: FinancialSetupRequest } | { error: string }
+const BRAND_BUTTON_CLASS = "h-10 w-full bg-[#14864A] text-sm text-white hover:bg-[#10733e] sm:h-11"
+const AMOUNT_PATTERN = "[0-9]{1,13}([.,][0-9]{1,2})?"
 
-function toAmount(value: FormDataEntryValue | null): number | null {
-  const digits = String(value ?? "")
-  if (digits.length > MAX_AMOUNT_DIGITS) return null
-  return digits ? Number(digits) : 0
-}
+function readAnswer(data: FormData, name: string): ReachAnswer {
+  const code = String(data.get(name) ?? "").trim()
+  const otherText = String(data.get(`${name}Other`) ?? "").trim()
 
-function toSetupInput(form: HTMLFormElement): SetupResult {
-  const data = new FormData(form)
-  const balance = toAmount(data.get("balance"))
-  const savings = toAmount(data.get("savings"))
-  if (balance === null || savings === null) {
-    return { error: `Nominal maksimal ${MAX_AMOUNT_DIGITS} digit` }
+  if (!code || code.length > 100) throw new Error("Pilih jawaban untuk setiap pertanyaan.")
+  if (code !== "OTHER") return { code }
+  if (!otherText || otherText.length > 1000) {
+    throw new Error("Isi jawaban Lainnya dengan maksimal 1.000 karakter.")
   }
-  return { input: { balance, savings } }
+
+  return { code, otherText }
 }
 
-function toErrorMessage(err: unknown, fallback: string): string {
-  return err instanceof Error ? err.message : fallback
+function readBalance(data: FormData, name: string): number {
+  const value = String(data.get(name) ?? "").trim()
+  if (!value) return 0
+  if (!new RegExp(`^${AMOUNT_PATTERN}$`).test(value)) {
+    throw new Error("Masukkan saldo dengan maksimal 13 digit sebelum desimal dan 2 digit desimal.")
+  }
+  return Number(value.replace(",", "."))
 }
 
-function isAlreadyCompleted(err: unknown): boolean {
-  return err instanceof ApiError && err.status === HTTP_CONFLICT
+function SurveyQuestion({ question }: { question: (typeof QUESTIONS)[number] }) {
+  const [code, setCode] = useState("")
+  const { name, label, options } = question
+
+  return (
+    <Field>
+      <Label htmlFor={name}>{label}</Label>
+      <select
+        id={name}
+        name={name}
+        required
+        value={code}
+        onChange={(event) => setCode(event.target.value)}
+        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+      >
+        <option value="" disabled>Pilih jawaban</option>
+        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+        <option value="OTHER">Lainnya</option>
+      </select>
+      {code === "OTHER" && (
+        <>
+          <Label htmlFor={`${name}Other`}>Jelaskan jawabanmu</Label>
+          <Input id={`${name}Other`} name={`${name}Other`} maxLength={1000} required />
+        </>
+      )}
+    </Field>
+  )
 }
 
 export function FinancialSetupForm() {
   const router = useRouter()
-  const [isChecking, setIsChecking] = useState(true)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSkipping, setIsSkipping] = useState(false)
+  const [setupCompleted, setSetupCompleted] = useState<boolean | null>(null)
+  const [checkAttempt, setCheckAttempt] = useState(0)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [pendingAction, setPendingAction] = useState<"submit" | "skip" | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Setup hanya sekali per user; yang sudah selesai langsung ke dashboard
   useEffect(() => {
     const controller = new AbortController()
-    fetchFinancialSetup(controller.signal)
-      .then((setup) => {
-        if (setup.setupCompleted) router.replace(DEFAULT_AUTHED_PATH)
-        else setIsChecking(false)
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return
-        setErrorMessage(toErrorMessage(err, "Gagal memuat setup awal"))
-        setIsChecking(false)
-      })
+    const { signal } = controller
+
+    async function checkStatus() {
+      try {
+        const completed = await fetchReachCompleted(signal)
+        if (signal.aborted) return
+        if (completed) {
+          router.replace(DEFAULT_AUTHED_PATH)
+          return
+        }
+        const setup = await fetchFinancialSetup(signal)
+        if (!signal.aborted) setSetupCompleted(setup.setupCompleted)
+      } catch {
+        if (!signal.aborted) setLoadError("Status survei atau setup awal gagal dimuat.")
+      }
+    }
+
+    void checkStatus()
     return () => controller.abort()
-  }, [router])
+  }, [checkAttempt, router])
 
-  function finish(message: string) {
-    toast.success(message)
-    router.replace(DEFAULT_AUTHED_PATH)
-  }
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pendingAction || setupCompleted === null) return
 
-  function handleError(err: unknown, fallback: string) {
-    if (isAlreadyCompleted(err)) {
-      finish("Setup awal sudah pernah diselesaikan")
-      return
-    }
-    setErrorMessage(toErrorMessage(err, fallback))
-  }
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const result = toSetupInput(e.currentTarget)
-    if ("error" in result) {
-      setErrorMessage(result.error)
-      return
-    }
-
+    const data = new FormData(event.currentTarget)
     setErrorMessage(null)
-    setIsSubmitting(true)
+    setPendingAction("submit")
     try {
-      await completeFinancialSetup(result.input)
-      finish("Setup awal berhasil disimpan")
+      await submitReach({
+        occupation: readAnswer(data, "occupation"),
+        moneyChallenge: readAnswer(data, "moneyChallenge"),
+        monthlyGoal: readAnswer(data, "monthlyGoal"),
+        openingBalances: setupCompleted ? {} : {
+          balance: readBalance(data, "balance"),
+          savings: readBalance(data, "savings"),
+        },
+      })
+      toast.success("Jawaban survei berhasil disimpan")
+      router.replace(DEFAULT_AUTHED_PATH)
     } catch (err) {
-      handleError(err, "Gagal menyimpan setup awal")
-    } finally {
-      setIsSubmitting(false)
+      setErrorMessage(err instanceof Error ? err.message : "Gagal menyimpan survei")
+      setPendingAction(null)
     }
   }
 
   async function handleSkip() {
+    if (pendingAction || setupCompleted === null) return
     setErrorMessage(null)
-    setIsSkipping(true)
+    setPendingAction("skip")
     try {
-      await skipFinancialSetup()
-      finish("Setup awal dilewati, saldo awal diatur ke Rp 0")
+      if (!setupCompleted) await skipFinancialSetup()
     } catch (err) {
-      handleError(err, "Gagal melewati setup awal")
-    } finally {
-      setIsSkipping(false)
+      // Setup bisa diselesaikan di tab lain sejak status terakhir diperiksa.
+      if (!(err instanceof ApiError && err.status === 409)) {
+        setErrorMessage(err instanceof Error ? err.message : "Gagal melewati setup awal")
+        setPendingAction(null)
+        return
+      }
     }
+    router.replace(DEFAULT_AUTHED_PATH)
   }
 
-  if (isChecking) return <LoadingState label="Memeriksa setup awal..." />
+  if (loadError) {
+    return (
+      <div className="space-y-3">
+        <p role="alert" className="text-sm text-destructive">{loadError}</p>
+        <Button type="button" onClick={() => {
+          setLoadError(null)
+          setCheckAttempt((attempt) => attempt + 1)
+        }}>Coba lagi</Button>
+      </div>
+    )
+  }
 
-
-  const isBusy = isSubmitting || isSkipping
+  if (setupCompleted === null) return <LoadingState label="Memeriksa status survei..." />
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 sm:gap-6">
-      <fieldset disabled={isBusy} className="contents">
+      <fieldset disabled={pendingAction !== null} className="contents">
         <FieldGroup className="gap-4 sm:gap-5">
-          <Field>
-            <Label htmlFor="setup-balance" className="text-sm">Saldo Rekening Utama</Label>
-            <RupiahAmountInput
-              id="setup-balance"
-              name="balance"
-              defaultValue={DEFAULT_BALANCE}
-              className={INPUT_CLASS}
-            />
-            <FieldDescription className="text-xs sm:text-sm">Uang yang kamu pakai untuk kebutuhan sehari-hari.</FieldDescription>
-          </Field>
-          <Field>
-            <Label htmlFor="setup-savings" className="text-sm">Saldo Tabungan</Label>
-            <RupiahAmountInput
-              id="setup-savings"
-              name="savings"
-              defaultValue={DEFAULT_SAVINGS}
-              className={INPUT_CLASS}
-            />
-            <FieldDescription className="text-xs sm:text-sm">Uang yang kamu sisihkan dan tidak dipakai rutin.</FieldDescription>
-          </Field>
+          {QUESTIONS.map((question) => <SurveyQuestion key={question.name} question={question} />)}
+          {!setupCompleted && (
+            <>
+              <FieldDescription id="balance-help">
+                Saldo awal opsional. Masukkan angka tanpa pemisah ribuan, misalnya 12500,50.
+              </FieldDescription>
+              <Field>
+                <Label htmlFor="setup-balance">Saldo Rekening Utama (Rp)</Label>
+                <Input id="setup-balance" name="balance" inputMode="decimal" pattern={AMOUNT_PATTERN}
+                  maxLength={16} placeholder="0" aria-describedby="balance-help" />
+              </Field>
+              <Field>
+                <Label htmlFor="setup-savings">Saldo Tabungan (Rp)</Label>
+                <Input id="setup-savings" name="savings" inputMode="decimal" pattern={AMOUNT_PATTERN}
+                  maxLength={16} placeholder="0" aria-describedby="balance-help" />
+              </Field>
+            </>
+          )}
         </FieldGroup>
-        {errorMessage && (
-          <p role="alert" className="text-center text-xs text-destructive sm:text-sm">
-            {errorMessage}
-          </p>
-        )}
+        {errorMessage && <p role="alert" className="text-center text-sm text-destructive">{errorMessage}</p>}
         <div className="flex flex-col gap-2 sm:gap-3">
           <Button type="submit" className={BRAND_BUTTON_CLASS}>
-            {isSubmitting && <Spinner />}
-            {isSubmitting ? "Menyimpan..." : "Simpan & Lanjutkan"}
+            {pendingAction === "submit" && <Spinner />}
+            {pendingAction === "submit" ? "Menyimpan..." : "Simpan & Lanjutkan"}
           </Button>
           <Button type="button" variant="ghost" onClick={handleSkip} className="h-10 w-full text-sm sm:h-11">
-            {isSkipping && <Spinner />}
+            {pendingAction === "skip" && <Spinner />}
             Lewati untuk sekarang
           </Button>
         </div>

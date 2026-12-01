@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactElement } from "react"
+import { useRef, type ReactElement } from "react"
 import Image from "next/image"
 import {
   Dialog,
@@ -23,6 +23,7 @@ interface AddCategoryDialogProps {
 
 // Modal form kategori tanpa tabel daftar kategori.
 export function AddCategoryDialog({ open, onOpenChange, trigger, closeOnSuccess }: AddCategoryDialogProps) {
+  const categoryDialogTitleRef = useRef<HTMLHeadingElement>(null)
   const manager = useCategoryManager(open)
 
   function handleOpenChange(nextOpen: boolean) {
@@ -39,13 +40,13 @@ export function AddCategoryDialog({ open, onOpenChange, trigger, closeOnSuccess 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger render={trigger} />}
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl p-6">
+      <DialogContent initialFocus={categoryDialogTitleRef} className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl p-6">
         <div className="flex flex-col gap-4">
           <DialogHeader>
             <div className="mb-2">
               <Image src={createTransactionIcon} alt="" width={52} height={53} />
             </div>
-            <DialogTitle>{manager.editing ? "Edit Kategori" : "Tambah Kategori"}</DialogTitle>
+            <DialogTitle ref={categoryDialogTitleRef} tabIndex={-1}>{manager.editing ? "Edit Kategori" : "Tambah Kategori"}</DialogTitle>
             <DialogDescription>Kelola kategori untuk transaksi kamu</DialogDescription>
           </DialogHeader>
 

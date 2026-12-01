@@ -13,9 +13,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { GoogleLoginButton } from "@/components/auth/google-login-button"
 import type { AuthSession } from "@/lib/auth"
 import { login, loginWithGoogle } from "@/lib/api/auth"
-import { FINANCIAL_SETUP_PATH, REDIRECT_PARAM, safeRedirectPath, saveSession } from "@/lib/auth"
+import { FINANCIAL_SETUP_PATH, REDIRECT_PARAM, getSessionToken, safeRedirectPath, saveSession } from "@/lib/auth"
 import { ApiError } from "@/lib/api/client"
-import { fetchFinancialSetup } from "@/lib/api/financial-setup"
+import { fetchReachCompleted } from "@/lib/api/reach"
 
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-validation"
 
@@ -26,10 +26,9 @@ interface LoginInput {
   password: string
 }
 
-// User baru (belum setup / skip) diarahkan ke setup awal; bila cek gagal, login tetap lanjut
-async function needsFinancialSetup(): Promise<boolean> {
+async function needsReachSurvey(): Promise<boolean> {
   try {
-    return !(await fetchFinancialSetup()).setupCompleted
+    return !(await fetchReachCompleted())
   } catch {
     return false
   }
@@ -67,7 +66,8 @@ export function LoginForm() {
   async function completeLogin(session: AuthSession) {
     saveSession(session)
     const destination = safeRedirectPath(searchParams.get(REDIRECT_PARAM))
-    window.location.replace((await needsFinancialSetup()) ? FINANCIAL_SETUP_PATH : destination)
+    const needsSurvey = await needsReachSurvey()
+    if (getSessionToken()) window.location.replace(needsSurvey ? FINANCIAL_SETUP_PATH : destination)
   }
 
   async function handleGoogleCredential(idToken: string) {
