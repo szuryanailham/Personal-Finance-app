@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/seo";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PWA_THEME_COLOR } from "@/lib/pwa";
 import { Toaster } from "@/components/ui/sonner";
 import "driver.js/dist/driver.css";
 import "./globals.css";
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Artoku",
   description: "Kelola keuangan pribadi dengan lebih mudah: catat transaksi, pantau pengeluaran, dan pahami kondisi finansialmu bersama Artoku.",
+  icons: { apple: { url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" } },
 };
+
+export const viewport: Viewport = { themeColor: PWA_THEME_COLOR };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
