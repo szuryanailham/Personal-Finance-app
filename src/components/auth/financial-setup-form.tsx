@@ -146,7 +146,7 @@ export function FinancialSetupForm() {
         },
       })
       toast.success("Jawaban survei berhasil disimpan")
-      router.replace(DEFAULT_AUTHED_PATH)
+      router.replace("/financial-setup/financial-map")
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Gagal menyimpan survei")
       setPendingAction(null)
@@ -167,7 +167,7 @@ export function FinancialSetupForm() {
         return
       }
     }
-    router.replace(DEFAULT_AUTHED_PATH)
+    router.replace("/financial-setup/financial-map")
   }
 
   if (loadError) {
