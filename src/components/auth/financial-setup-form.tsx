@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { ArrowLeft, ArrowRight, Check } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { LoadingState, Spinner } from "@/components/ui/spinner"
-import { ApiError } from "@/lib/api/client"
-import { fetchFinancialSetup, skipFinancialSetup } from "@/lib/api/financial-setup"
+import { fetchFinancialSetup } from "@/lib/api/financial-setup"
 import { fetchReachCompleted, submitReach, type ReachAnswer } from "@/lib/api/reach"
 import { DEFAULT_AUTHED_PATH } from "@/lib/auth"
 
@@ -46,7 +46,6 @@ const QUESTIONS = [
   },
 ] as const
 
-const BRAND_BUTTON_CLASS = "h-10 w-full bg-[#14864A] text-sm text-white hover:bg-[#10733e] sm:h-11"
 const AMOUNT_PATTERN = "[0-9]{1,13}([.,][0-9]{1,2})?"
 
 function readAnswer(data: FormData, name: string): ReachAnswer {
@@ -82,29 +81,40 @@ function SurveyQuestion({
   const { name, label, options } = question
 
   return (
-    <div hidden={!active}>
-      <Field>
-        <Label htmlFor={name}>{label}</Label>
-        <select
-          id={name}
-          name={name}
-          required={active}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value="" disabled>Pilih jawaban</option>
-          {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-          <option value="OTHER">Lainnya</option>
-        </select>
-        {code === "OTHER" && (
-          <>
-            <Label htmlFor={`${name}Other`}>Jelaskan jawabanmu</Label>
-            <Input id={`${name}Other`} name={`${name}Other`} maxLength={1000} required={active} />
-          </>
-        )}
-      </Field>
-    </div>
+    <fieldset hidden={!active} className="min-w-0">
+      <legend className="mb-3 text-sm font-semibold">{label}</legend>
+      <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:gap-3">
+        {[...options, ["OTHER", "Lainnya"] as const].map(([value, text]) => (
+          <Label
+            key={value}
+            className="min-h-24 min-w-0 cursor-pointer flex-col items-start gap-2.5 rounded-xl border border-input bg-background p-3 shadow-xs transition-[background-color,border-color,box-shadow,scale] hover:border-[#14864A]/60 hover:bg-[#14864A]/5 active:scale-[0.98] has-checked:border-[#14864A] has-checked:bg-[#14864A]/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#14864A] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-4"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              checked={code === value}
+              required={active}
+              onChange={() => setCode(value)}
+              className="peer sr-only"
+            />
+            <span
+              aria-hidden="true"
+              className="grid size-5 shrink-0 place-items-center rounded-full border border-muted-foreground/60 text-transparent peer-checked:border-[#14864A] peer-checked:bg-[#14864A] peer-checked:text-white"
+            >
+              <Check className="size-3.5" strokeWidth={3} />
+            </span>
+            <span className="leading-snug wrap-break-word peer-checked:font-semibold">{text}</span>
+          </Label>
+        ))}
+      </div>
+      {code === "OTHER" && (
+        <Field className="mt-4">
+          <Label htmlFor={`${name}Other`}>Jelaskan jawabanmu</Label>
+          <Input id={`${name}Other`} name={`${name}Other`} maxLength={1000} required={active} />
+        </Field>
+      )}
+    </fieldset>
   )
 }
 
@@ -120,6 +130,7 @@ export function FinancialSetupForm() {
   const currentQuestion = QUESTIONS[step]
   const stepCount = QUESTIONS.length + 1
   const isLastStep = step === stepCount - 1
+  const canSkipBalances = isLastStep && setupCompleted === false
 
   useEffect(() => {
     stepHeading.current?.focus()
@@ -152,7 +163,9 @@ export function FinancialSetupForm() {
     event.preventDefault()
     if (pendingAction || setupCompleted === null) return
 
-    const data = new FormData(event.currentTarget)
+    const submitter = (event.nativeEvent as SubmitEvent).submitter
+    const data = new FormData(event.currentTarget, submitter)
+    const skipBalances = canSkipBalances && data.get("action") === "skip-balances"
     setErrorMessage(null)
     try {
       if (currentQuestion) {
@@ -161,14 +174,14 @@ export function FinancialSetupForm() {
         return
       }
 
-      setPendingAction("submit")
+      setPendingAction(skipBalances ? "skip" : "submit")
       await submitReach({
         occupation: readAnswer(data, "occupation"),
         moneyChallenge: readAnswer(data, "moneyChallenge"),
         monthlyGoal: readAnswer(data, "monthlyGoal"),
         openingBalances: setupCompleted ? {} : {
-          balance: readBalance(data, "balance"),
-          savings: readBalance(data, "savings"),
+          balance: skipBalances ? 0 : readBalance(data, "balance"),
+          savings: skipBalances ? 0 : readBalance(data, "savings"),
         },
       })
       toast.success("Jawaban survei berhasil disimpan")
@@ -177,23 +190,6 @@ export function FinancialSetupForm() {
       setErrorMessage(err instanceof Error ? err.message : "Gagal menyimpan survei")
       setPendingAction(null)
     }
-  }
-
-  async function handleSkip() {
-    if (pendingAction || setupCompleted === null) return
-    setErrorMessage(null)
-    setPendingAction("skip")
-    try {
-      if (!setupCompleted) await skipFinancialSetup()
-    } catch (err) {
-      // Setup bisa diselesaikan di tab lain sejak status terakhir diperiksa.
-      if (!(err instanceof ApiError && err.status === 409)) {
-        setErrorMessage(err instanceof Error ? err.message : "Gagal melewati setup awal")
-        setPendingAction(null)
-        return
-      }
-    }
-    router.replace("/financial-setup/financial-map")
   }
 
   if (loadError) {
@@ -227,7 +223,7 @@ export function FinancialSetupForm() {
         </h2>
       </div>
       <fieldset disabled={pendingAction !== null} className="contents">
-        <FieldGroup className="gap-4 sm:gap-5">
+        <FieldGroup className={`gap-4 sm:gap-5${canSkipBalances ? " -mt-3 sm:-mt-4" : ""}`}>
           {QUESTIONS.map((question, index) => (
             <SurveyQuestion key={question.name} question={question} active={step === index} />
           ))}
@@ -235,7 +231,7 @@ export function FinancialSetupForm() {
             <div hidden={!isLastStep}>
               <FieldGroup className="gap-4 sm:gap-5">
                 <FieldDescription id="balance-help">
-                  Saldo awal opsional. Masukkan angka tanpa pemisah ribuan, misalnya 12500,50.
+                  Saldo awal bersifat opsional. Masukkan saldo awal keuangan Anda jika diperlukan.
                 </FieldDescription>
                 <Field>
                   <Label htmlFor="setup-balance">Saldo Rekening Utama (Rp)</Label>
@@ -256,24 +252,40 @@ export function FinancialSetupForm() {
         </FieldGroup>
         {errorMessage && <p role="alert" className="text-center text-sm text-destructive">{errorMessage}</p>}
         <div className="flex flex-col gap-2 sm:gap-3">
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             {step > 0 && (
-              <Button type="button" variant="outline" className="h-10 sm:h-11" onClick={() => {
-                setErrorMessage(null)
-                setStep(step - 1)
-              }}>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-auto min-h-11 gap-2 rounded-xl px-3 hover:border-[#14864A]/60 hover:bg-[#14864A]/10 sm:min-h-12 sm:px-4"
+                onClick={() => {
+                  setErrorMessage(null)
+                  setStep(step - 1)
+                }}
+              >
+                <ArrowLeft aria-hidden="true" className="size-4 motion-safe:transition-transform motion-safe:group-hover/button:-translate-x-0.5" />
                 Kembali
               </Button>
             )}
-            <Button type="submit" className={`${BRAND_BUTTON_CLASS} flex-1`}>
+            <Button
+              type="submit"
+              className="h-auto min-h-11 min-w-0 flex-1 gap-2 rounded-xl bg-[#14864A] px-3 py-2 text-white shadow-sm hover:bg-[#10733e] sm:min-h-12 sm:px-4"
+            >
               {pendingAction === "submit" && <Spinner />}
-              {pendingAction === "submit" ? "Menyimpan..." : isLastStep ? "Simpan & Lanjutkan" : "Lanjut"}
+              <span className="text-center whitespace-normal">
+                {pendingAction === "submit" ? "Menyimpan..." : isLastStep ? "Simpan & Lanjutkan" : "Lanjut"}
+              </span>
+              {pendingAction !== "submit" && (
+                <ArrowRight aria-hidden="true" className="size-4 motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5" />
+              )}
             </Button>
           </div>
-          <Button type="button" variant="ghost" onClick={handleSkip} className="h-10 w-full text-sm sm:h-11">
-            {pendingAction === "skip" && <Spinner />}
-            Lewati untuk sekarang
-          </Button>
+          {canSkipBalances && (
+            <Button type="submit" name="action" value="skip-balances" formNoValidate variant="ghost" className="h-10 w-full text-sm sm:h-11">
+              {pendingAction === "skip" && <Spinner />}
+              {pendingAction === "skip" ? "Menyimpan survei..." : "Lewati saldo awal"}
+            </Button>
+          )}
         </div>
       </fieldset>
     </form>
