@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, Check } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { RupiahAmountInput } from "@/components/header/rupiah-amount-input"
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -46,7 +47,7 @@ const QUESTIONS = [
   },
 ] as const
 
-const AMOUNT_PATTERN = "[0-9]{1,13}([.,][0-9]{1,2})?"
+const AMOUNT_PATTERN = /^[0-9]{1,13}(\.[0-9]{1,2})?$/
 
 function readAnswer(data: FormData, name: string): ReachAnswer {
   const code = String(data.get(name) ?? "").trim()
@@ -64,10 +65,10 @@ function readAnswer(data: FormData, name: string): ReachAnswer {
 function readBalance(data: FormData, name: string): number {
   const value = String(data.get(name) ?? "").trim()
   if (!value) return 0
-  if (!new RegExp(`^${AMOUNT_PATTERN}$`).test(value)) {
+  if (!AMOUNT_PATTERN.test(value)) {
     throw new Error("Masukkan saldo dengan maksimal 13 digit sebelum desimal dan 2 digit desimal.")
   }
-  return Number(value.replace(",", "."))
+  return Number(value)
 }
 
 function SurveyQuestion({
@@ -235,13 +236,11 @@ export function FinancialSetupForm() {
                 </FieldDescription>
                 <Field>
                   <Label htmlFor="setup-balance">Saldo Rekening Utama (Rp)</Label>
-                  <Input id="setup-balance" name="balance" inputMode="decimal" pattern={isLastStep ? AMOUNT_PATTERN : undefined}
-                    maxLength={16} placeholder="0" aria-describedby="balance-help" />
+                  <RupiahAmountInput id="setup-balance" name="balance" allowDecimals aria-describedby="balance-help" />
                 </Field>
                 <Field>
                   <Label htmlFor="setup-savings">Saldo Tabungan (Rp)</Label>
-                  <Input id="setup-savings" name="savings" inputMode="decimal" pattern={isLastStep ? AMOUNT_PATTERN : undefined}
-                    maxLength={16} placeholder="0" aria-describedby="balance-help" />
+                  <RupiahAmountInput id="setup-savings" name="savings" allowDecimals aria-describedby="balance-help" />
                 </Field>
               </FieldGroup>
             </div>
