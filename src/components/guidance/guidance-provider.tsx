@@ -12,12 +12,17 @@ import { Spinner } from "@/components/ui/spinner"
 const APP_PATHS = ["/dashboard/overview", "/category", "/transaction", "/analysis", "/calender", "/summary", "/import", "/export", "/settings", "/guidance"]
 export const isGuidanceAppPath = (path: string) => APP_PATHS.some((base) => path === base || path.startsWith(`${base}/`))
 
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<{ outcome: "accepted" | "dismissed" }>
+}
+
 const GuidanceContext = createContext<{
   startTutorial: (id: TutorialId) => void
   busy: boolean
   setActionOpen: (target: string, open: boolean) => void
   completeAction: (target: string) => boolean
   finishOnboarding: () => void
+  promptAppInstall: (() => Promise<{ outcome: "accepted" | "dismissed" }>) | null
 } | null>(null)
 
 export function useGuidance() {
@@ -39,6 +44,27 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const [required, setRequired] = useState(false)
   const [loadingStep, setLoadingStep] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+
+  useEffect(() => {
+    // The browser can offer installation before the onboarding dialog opens.
+    const captureInstallPrompt = (event: Event) => {
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const clearInstallPrompt = () => setInstallPrompt(null)
+    window.addEventListener("beforeinstallprompt", captureInstallPrompt)
+    window.addEventListener("appinstalled", clearInstallPrompt)
+    return () => {
+      window.removeEventListener("beforeinstallprompt", captureInstallPrompt)
+      window.removeEventListener("appinstalled", clearInstallPrompt)
+    }
+  }, [])
+
+  const promptAppInstall = installPrompt && (async () => {
+    setInstallPrompt(null)
+    return installPrompt.prompt()
+  })
+
   const setActionOpen = useCallback((target: string, open: boolean) => {
     runner.current?.setActionOpen(target, open)
   }, [])
@@ -170,6 +196,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       setActionOpen,
       completeAction,
       finishOnboarding,
+      promptAppInstall,
     }}>
       <div className="contents" inert={required && showStepStatus}>{children}</div>
       {showStepStatus && (
