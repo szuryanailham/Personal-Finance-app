@@ -11,7 +11,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Artoku",
   description: "Kelola keuangan pribadi dengan lebih mudah: catat transaksi, pantau pengeluaran, dan pahami kondisi finansialmu bersama Artoku.",
-  icons: { apple: { url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" } },
+  icons: {
+    icon: { url: "/icon.png", sizes: "48x48", type: "image/png" },
+    apple: { url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
 };
 
 export const viewport: Viewport = { themeColor: PWA_THEME_COLOR };
