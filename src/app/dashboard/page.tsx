@@ -1,8 +1,5 @@
-import type { Metadata } from "next"
-import { KokuResearchForm } from "@/components/guidance/koku-research-form"
-
-export const metadata: Metadata = { title: "Form Riset Koku | Artoku" }
+import { redirect } from "next/navigation"
 
 export default function DashboardPage() {
-  return <KokuResearchForm />
+  redirect("/dashboard/overview")
 }

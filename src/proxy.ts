@@ -72,6 +72,6 @@ export const config = {
     "/import/:path*",
     "/export/:path*",
     "/calender/:path*",
-    "/financial-setup",
+    "/financial-setup/:path*",
   ],
 }

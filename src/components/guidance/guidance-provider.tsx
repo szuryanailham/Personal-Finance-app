@@ -17,7 +17,6 @@ const GuidanceContext = createContext<{
   busy: boolean
   setActionOpen: (target: string, open: boolean) => void
   completeAction: (target: string) => boolean
-  onboardingCompleted: boolean | null
   finishOnboarding: () => void
 } | null>(null)
 
@@ -37,7 +36,6 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const saving = useRef(false)
   const runner = useRef<ReturnType<typeof createTutorialRunner> | null>(null)
   const [busy, setBusy] = useState(false)
-  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null)
   const [required, setRequired] = useState(false)
   const [loadingStep, setLoadingStep] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
@@ -55,7 +53,6 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       await completeGuidance()
       if (session.current === token) {
         status.current = true
-        setOnboardingCompleted(true)
       }
     } catch {
       if (session.current === token && getSessionToken() === token) {
@@ -72,7 +69,6 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const finishOnboarding = useCallback(() => {
     const token = getSessionToken()
     if (!token || session.current !== token) return
-    setOnboardingCompleted(true)
     void persistCompletion(token)
   }, [persistCompletion])
 
@@ -111,7 +107,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   }, [persistCompletion, router])
 
   useEffect(() => {
-    if (pathname !== "/dashboard" && !isGuidanceAppPath(pathname)) {
+    if (!isGuidanceAppPath(pathname)) {
       if (runner.current?.canSkip === false && getSessionToken()) return
       runner.current?.destroy()
       runner.current = null
@@ -121,7 +117,6 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       void Promise.resolve().then(() => {
         if (session.current !== null) return
         setBusy(false)
-        setOnboardingCompleted(null)
         setRequired(false)
         setLoadingStep(false)
         setStepError(null)
@@ -129,7 +124,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       return
     }
     const token = getSessionToken()
-    if (!token || (pathname !== "/dashboard" && !document.querySelector("[data-guidance-shell]"))) return
+    if (!token || !document.querySelector("[data-guidance-shell]")) return
     if (session.current !== token) {
       session.current = token
       checked.current = false
@@ -145,10 +140,8 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
         if (session.current !== token || getSessionToken() !== token) return
         // A slow GET must not overwrite a completion saved while it was pending.
         if (status.current !== true) status.current = result.isGuidanceCompleted
-        setOnboardingCompleted((completed) => completed || result.isGuidanceCompleted)
       } catch {
         if (session.current === token && getSessionToken() === token) {
-          setOnboardingCompleted((completed) => completed ?? false)
           toast.error("Status panduan belum dapat dimuat. Kamu tetap bisa membuka tutorial dari Pusat Panduan.")
         }
       }
@@ -176,7 +169,6 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       busy,
       setActionOpen,
       completeAction,
-      onboardingCompleted,
       finishOnboarding,
     }}>
       <div className="contents" inert={required && showStepStatus}>{children}</div>
