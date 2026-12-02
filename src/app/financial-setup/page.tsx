@@ -26,7 +26,7 @@ export default function FinancialSetupPage() {
         <div className="flex flex-col gap-1.5 sm:gap-2">
           <h1 className="text-xl font-bold tracking-tight sm:text-3xl">Survei Koku</h1>
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Ceritakan kegiatan, tantangan, dan tujuan keuanganmu ke Koku.
+            Ceritakan kegiatan, masalah, dan tujuan keuanganmu ke Koku.
           </p>
         </div>
         <FinancialSetupForm />

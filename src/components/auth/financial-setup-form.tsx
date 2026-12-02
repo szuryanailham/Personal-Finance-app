@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,7 @@ import { DEFAULT_AUTHED_PATH } from "@/lib/auth"
 const QUESTIONS = [
   {
     name: "occupation",
+    title: "Kegiatan utama",
     label: "Apa kegiatan utamamu saat ini?",
     options: [
       ["EMPLOYEE", "Karyawan"],
@@ -25,20 +26,22 @@ const QUESTIONS = [
   },
   {
     name: "moneyChallenge",
-    label: "Apa tantangan keuangan terbesarmu?",
+    title: "Masalah keuangan",
+    label: "Apa masalah keuangan yang sekarang kamu hadapi?",
     options: [
-      ["TRACK_SPENDING", "Mencatat pengeluaran"],
-      ["CONTROL_SPENDING", "Mengendalikan pengeluaran"],
-      ["SAVE_CONSISTENTLY", "Menabung secara rutin"],
+      ["TRACK_SPENDING", "Sulit rutin mencatat pengeluaran"],
+      ["CONTROL_SPENDING", "Sulit mengendalikan pengeluaran"],
+      ["SAVE_CONSISTENTLY", "Sulit menabung secara rutin"],
     ],
   },
   {
     name: "monthlyGoal",
-    label: "Apa tujuan keuanganmu bulan ini?",
+    title: "Tujuan keuangan",
+    label: "Apa tujuan keuanganmu ke depan?",
     options: [
-      ["START_SAVING", "Mulai menabung"],
-      ["MAKE_BUDGET", "Membuat anggaran"],
-      ["REDUCE_SPENDING", "Mengurangi pengeluaran"],
+      ["START_SAVING", "Ingin mulai menabung"],
+      ["MAKE_BUDGET", "Ingin punya anggaran"],
+      ["REDUCE_SPENDING", "Ingin mengurangi pengeluaran"],
     ],
   },
 ] as const
@@ -68,32 +71,40 @@ function readBalance(data: FormData, name: string): number {
   return Number(value.replace(",", "."))
 }
 
-function SurveyQuestion({ question }: { question: (typeof QUESTIONS)[number] }) {
+function SurveyQuestion({
+  question,
+  active,
+}: {
+  question: (typeof QUESTIONS)[number]
+  active: boolean
+}) {
   const [code, setCode] = useState("")
   const { name, label, options } = question
 
   return (
-    <Field>
-      <Label htmlFor={name}>{label}</Label>
-      <select
-        id={name}
-        name={name}
-        required
-        value={code}
-        onChange={(event) => setCode(event.target.value)}
-        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-      >
-        <option value="" disabled>Pilih jawaban</option>
-        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-        <option value="OTHER">Lainnya</option>
-      </select>
-      {code === "OTHER" && (
-        <>
-          <Label htmlFor={`${name}Other`}>Jelaskan jawabanmu</Label>
-          <Input id={`${name}Other`} name={`${name}Other`} maxLength={1000} required />
-        </>
-      )}
-    </Field>
+    <div hidden={!active}>
+      <Field>
+        <Label htmlFor={name}>{label}</Label>
+        <select
+          id={name}
+          name={name}
+          required={active}
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="" disabled>Pilih jawaban</option>
+          {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          <option value="OTHER">Lainnya</option>
+        </select>
+        {code === "OTHER" && (
+          <>
+            <Label htmlFor={`${name}Other`}>Jelaskan jawabanmu</Label>
+            <Input id={`${name}Other`} name={`${name}Other`} maxLength={1000} required={active} />
+          </>
+        )}
+      </Field>
+    </div>
   )
 }
 
@@ -104,6 +115,15 @@ export function FinancialSetupForm() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [pendingAction, setPendingAction] = useState<"submit" | "skip" | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [step, setStep] = useState(0)
+  const stepHeading = useRef<HTMLHeadingElement>(null)
+  const currentQuestion = QUESTIONS[step]
+  const stepCount = QUESTIONS.length + 1
+  const isLastStep = step === stepCount - 1
+
+  useEffect(() => {
+    stepHeading.current?.focus()
+  }, [step])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -134,8 +154,14 @@ export function FinancialSetupForm() {
 
     const data = new FormData(event.currentTarget)
     setErrorMessage(null)
-    setPendingAction("submit")
     try {
+      if (currentQuestion) {
+        readAnswer(data, currentQuestion.name)
+        setStep(step + 1)
+        return
+      }
+
+      setPendingAction("submit")
       await submitReach({
         occupation: readAnswer(data, "occupation"),
         moneyChallenge: readAnswer(data, "moneyChallenge"),
@@ -186,33 +212,64 @@ export function FinancialSetupForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 sm:gap-6">
+      <div className="space-y-2">
+        <p aria-hidden="true" className="text-sm font-medium text-[#10733e]">
+          Langkah {step + 1} dari {stepCount}
+        </p>
+        <div aria-hidden="true" className="flex gap-2">
+          {Array.from({ length: stepCount }, (_, index) => (
+            <span key={index} className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-[#14864A]" : "bg-[#14864A]/15"}`} />
+          ))}
+        </div>
+        <h2 ref={stepHeading} tabIndex={-1} className="pt-2 text-lg font-semibold focus:outline-none">
+          <span className="sr-only">Langkah {step + 1} dari {stepCount}. </span>
+          {currentQuestion?.title ?? (setupCompleted ? "Selesaikan survei" : "Saldo awal")}
+        </h2>
+      </div>
       <fieldset disabled={pendingAction !== null} className="contents">
         <FieldGroup className="gap-4 sm:gap-5">
-          {QUESTIONS.map((question) => <SurveyQuestion key={question.name} question={question} />)}
+          {QUESTIONS.map((question, index) => (
+            <SurveyQuestion key={question.name} question={question} active={step === index} />
+          ))}
           {!setupCompleted && (
-            <>
-              <FieldDescription id="balance-help">
-                Saldo awal opsional. Masukkan angka tanpa pemisah ribuan, misalnya 12500,50.
-              </FieldDescription>
-              <Field>
-                <Label htmlFor="setup-balance">Saldo Rekening Utama (Rp)</Label>
-                <Input id="setup-balance" name="balance" inputMode="decimal" pattern={AMOUNT_PATTERN}
-                  maxLength={16} placeholder="0" aria-describedby="balance-help" />
-              </Field>
-              <Field>
-                <Label htmlFor="setup-savings">Saldo Tabungan (Rp)</Label>
-                <Input id="setup-savings" name="savings" inputMode="decimal" pattern={AMOUNT_PATTERN}
-                  maxLength={16} placeholder="0" aria-describedby="balance-help" />
-              </Field>
-            </>
+            <div hidden={!isLastStep}>
+              <FieldGroup className="gap-4 sm:gap-5">
+                <FieldDescription id="balance-help">
+                  Saldo awal opsional. Masukkan angka tanpa pemisah ribuan, misalnya 12500,50.
+                </FieldDescription>
+                <Field>
+                  <Label htmlFor="setup-balance">Saldo Rekening Utama (Rp)</Label>
+                  <Input id="setup-balance" name="balance" inputMode="decimal" pattern={isLastStep ? AMOUNT_PATTERN : undefined}
+                    maxLength={16} placeholder="0" aria-describedby="balance-help" />
+                </Field>
+                <Field>
+                  <Label htmlFor="setup-savings">Saldo Tabungan (Rp)</Label>
+                  <Input id="setup-savings" name="savings" inputMode="decimal" pattern={isLastStep ? AMOUNT_PATTERN : undefined}
+                    maxLength={16} placeholder="0" aria-describedby="balance-help" />
+                </Field>
+              </FieldGroup>
+            </div>
+          )}
+          {setupCompleted && isLastStep && (
+            <FieldDescription>Simpan jawabanmu untuk lanjut ke Peta Keuangan.</FieldDescription>
           )}
         </FieldGroup>
         {errorMessage && <p role="alert" className="text-center text-sm text-destructive">{errorMessage}</p>}
         <div className="flex flex-col gap-2 sm:gap-3">
-          <Button type="submit" className={BRAND_BUTTON_CLASS}>
-            {pendingAction === "submit" && <Spinner />}
-            {pendingAction === "submit" ? "Menyimpan..." : "Simpan & Lanjutkan"}
-          </Button>
+          <div className="flex gap-2">
+            {step > 0 && (
+              <Button type="button" variant="outline" className="h-10 sm:h-11" onClick={() => {
+                setErrorMessage(null)
+                setStep(step - 1)
+              }}>
+                Kembali
+              </Button>
+            )}
+            <Button type="submit" className={`${BRAND_BUTTON_CLASS} flex-1`}>
+              {pendingAction === "submit" && <Spinner />}
+              {pendingAction === "submit" ? "Menyimpan..." : isLastStep ? "Simpan & Lanjutkan" : "Lanjut"}
+            </Button>
+          </div>
           <Button type="button" variant="ghost" onClick={handleSkip} className="h-10 w-full text-sm sm:h-11">
             {pendingAction === "skip" && <Spinner />}
             Lewati untuk sekarang
