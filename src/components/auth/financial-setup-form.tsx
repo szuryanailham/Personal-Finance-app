@@ -28,21 +28,21 @@ const QUESTIONS = [
   {
     name: "moneyChallenge",
     title: "Masalah keuangan",
-    label: "Apa masalah keuangan yang sekarang kamu hadapi?",
+    label: "Apa yang paling bikin kamu kesulitan ngatur uang akhir-akhir ini?",
     options: [
-      ["TRACK_SPENDING", "Sulit rutin mencatat pengeluaran"],
-      ["CONTROL_SPENDING", "Sulit mengendalikan pengeluaran"],
-      ["SAVE_CONSISTENTLY", "Sulit menabung secara rutin"],
+      ["TRACK_SPENDING", "Sering lupa nyatet pengeluaran"],
+      ["CONTROL_SPENDING", "Uang cepat habis dan nggak tahu ke mana perginya"],
+      ["SAVE_CONSISTENTLY", "Susah menyisihkan uang buat ditabung"],
     ],
   },
   {
     name: "monthlyGoal",
     title: "Tujuan keuangan",
-    label: "Apa tujuan keuanganmu ke depan?",
+    label: "Dalam sebulan ke depan, apa yang paling pengin kamu capai?",
     options: [
-      ["START_SAVING", "Ingin mulai menabung"],
-      ["MAKE_BUDGET", "Ingin punya anggaran"],
-      ["REDUCE_SPENDING", "Ingin mengurangi pengeluaran"],
+      ["TRACK_DAILY_SPENDING", "Rutin nyatet pengeluaran harian"],
+      ["MAKE_BUDGET", "Punya anggaran supaya uang cukup sampai gajian"],
+      ["START_SAVING", "Mulai nabung buat tujuan tertentu"],
     ],
   },
 ] as const
