@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StartLink } from "./hero-start-link";
 import { ArrowRight, Bike, Cookie, Utensils } from "lucide-react";
 
 const steps = [
@@ -48,10 +49,10 @@ export function HowItWorksSection({ startHref, transactionHref }: { startHref: s
             ))}
           </ol>
 
-          <Link href={startHref} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0d4f30] px-5 text-sm font-bold text-white hover:bg-[#146440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d4f30]">
+          <StartLink href={startHref} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0d4f30] px-5 text-sm font-bold text-white hover:bg-[#146440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d4f30]">
             Mulai Catat di Artoku
             <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          </StartLink>
         </div>
 
         <div className="rounded-3xl bg-[#ddf5e6] p-4 sm:p-6">
