@@ -81,6 +81,21 @@ export function VerifyOtpForm() {
     }
   }
 
+  async function handlePasteOtp() {
+    try {
+      const code = (await navigator.clipboard.readText()).replace(/\s/g, "")
+      if (!/^\d+$/.test(code) || code.length !== OTP_LENGTH) {
+        setErrorMessage(`Salin kode OTP ${OTP_LENGTH} digit dari email terlebih dahulu.`)
+        return
+      }
+
+      setOtp(code)
+      setErrorMessage(null)
+    } catch {
+      setErrorMessage("Akses clipboard tidak tersedia. Tempel kode langsung di kolom OTP.")
+    }
+  }
+
   async function handleResend() {
     setErrorMessage(null)
     setIsResending(true)

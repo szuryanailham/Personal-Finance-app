@@ -2,12 +2,13 @@ import { createPageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, Sprout } from "lucide-react";
+import { Sprout } from "lucide-react";
 import { cookies } from "next/headers";
 import { AUTH_EXPIRED_AT_COOKIE, AUTH_TOKEN_COOKIE, DEFAULT_AUTHED_PATH, isSessionValid, SIGN_UP_PATH } from "@/lib/auth";
 import heroPreview from "@/components/images/illustrations/hero-image.png";
 import heroAnimation from "@/components/images/illustrations/hero-image.webp";
 import { HomeFooter } from "@/components/home/home-footer";
+import { HeroLearnLink } from "@/components/home/hero-learn-link";
 import { landingHeading, landingInter } from "@/components/home/landing-fonts";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
@@ -49,12 +50,10 @@ export default async function Home() {
                 Kelola uang dengan cara yang seru! Catat pemasukan, pengeluaran, dan tabungan untuk masa depan finansial yang lebih baik.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
-                <Link href="#features" className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[#14864a] px-5 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
-                  Mulai Belajar <ArrowDown aria-hidden="true" className="size-4" />
-                </Link>
-                <Link href={startHref} className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#14864a] bg-white px-5 text-sm font-bold text-[#0d4f30] hover:bg-[#ddf5e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
+                <Link href={startHref} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#14864a] px-5 text-sm font-bold text-white hover:bg-[#10733e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14864a] sm:px-7">
                   Mulai Catat
                 </Link>
+                <HeroLearnLink />
               </div>
             </div>
             <div className="mx-auto grid w-full max-w-[36rem] justify-items-center lg:max-w-none">
