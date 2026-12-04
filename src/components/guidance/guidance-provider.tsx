@@ -49,6 +49,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // The browser can offer installation before the onboarding dialog opens.
     const captureInstallPrompt = (event: Event) => {
+      event.preventDefault()
       setInstallPrompt(event as InstallPromptEvent)
     }
     const clearInstallPrompt = () => setInstallPrompt(null)
