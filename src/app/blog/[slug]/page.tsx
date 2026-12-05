@@ -1,5 +1,6 @@
 import { createPageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
+import { BlogArtokuBanner } from "@/components/blog/blog-artoku-banner";
 import { BlogShareActions } from "@/components/blog/blog-share-actions";
 import { BlogTableOfContents } from "@/components/blog/blog-table-of-contents";
 import { prepareBlogContent } from "@/lib/blog-content";
@@ -127,6 +128,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
             <article className="min-w-0 rounded-3xl border border-[#0d4f30]/15 bg-white p-5 sm:p-8 lg:px-10" aria-labelledby="blog-detail-title">
               <div id="blog-content" className="mx-auto max-w-[68ch] space-y-5 text-base leading-[1.8] [overflow-wrap:anywhere] text-[#334b4a] sm:text-[1.0625rem] [&_:is(h1,h2,h3,h4,h5,h6)]:[font-family:var(--font-landing-heading)] [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-tight [&_h1]:mt-8 [&_h1]:leading-snug [&_h1]:text-2xl sm:[&_h1]:text-3xl [&_h1]:font-extrabold [&_h1]:text-[#0d4f30] [&_h2]:mt-8 [&_h2]:leading-snug [&_h2]:scroll-mt-24 [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-[#0d4f30] [&_h3]:mt-6 [&_h3]:leading-snug [&_h3]:scroll-mt-24 [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-extrabold [&_h3]:text-[#0d4f30] [&_a]:text-[#14864A] [&_a]:underline [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#14864a] [&_blockquote]:bg-[#ddf5e6] [&_blockquote]:px-4 [&_blockquote]:py-3 [&_li]:mt-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_th]:border [&_th]:border-slate-300 [&_th]:p-2 [&_td]:border [&_td]:border-slate-300 [&_td]:p-2" dangerouslySetInnerHTML={{ __html: html }} />
               {post.tags.length > 0 && <ul aria-label="Tag artikel" className="mx-auto mt-8 flex max-w-[70ch] flex-wrap gap-2">{post.tags.map(tag => <li key={tag.id} className="rounded-full bg-[#fff0c9] px-3 py-1 text-sm font-medium text-[#634614]">#{tag.name}</li>)}</ul>}
+              <BlogArtokuBanner isLoggedIn={isLoggedIn} />
             </article>
             {authorName && <aside aria-labelledby="blog-author-title" className="min-w-0 rounded-2xl border border-[#a44735]/15 bg-[#ffdbd1] p-5 lg:col-start-2 2xl:col-start-auto 2xl:sticky 2xl:top-24">
               <h2 id="blog-author-title" className="scroll-mt-24 text-base font-semibold text-[#0d4f30]">Tentang Penulis</h2>
